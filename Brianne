@@ -87,7 +87,7 @@ def pick_secret_word(word_data, theme):
 
 
 def score_guess(guess, secret):
-    """Check letters and return green, yellow, or gray for each one."""
+    """Check letters and return green, yellow, or gray for each one"""
 
     feedback = ['gray', 'gray', 'gray', 'gray', 'gray']
     leftover_letters = []
@@ -212,7 +212,7 @@ def show_result(won, secret, number_of_guesses):
 # POINTS AND LEADERBOARD
 
 def calculate_points(won, number_of_guesses):
-    """Give more points for solving the word in fewer guesses."""
+    """Give more points for solving the word in fewer guesses"""
 
     if won == False:
         return 0
@@ -325,7 +325,7 @@ def get_streaks(scores, username):
 
 
 def show_leaderboard(username):
-    """Print the top players and the current player's stats."""
+    """Print the top players and the current player's stats"""
 
     scores = load_scores()
     board = build_leaderboard(scores)
@@ -390,12 +390,12 @@ def play_game(word_data, username):
 
 
 def main():
-    """Start BioWordle and ask if the player wants another round."""
+    """Start BioWordle and ask if the player wants another round"""
 
     word_data = load_word_database()
 
     if len(word_data) == 0:
-        print('There are no valid words in the word list.')
+        print('There are no valid words in the word list')
         return
 
     print('Welcome to BioWordle!')
