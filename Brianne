@@ -34,10 +34,10 @@ backup_words = [
 score_columns = ['username', 'date', 'theme', 'won', 'guesses', 'points']
 
 
-# WORD DATABASE
+#___DATABASE____
 
 def load_word_database():
-    """Load the CSV word list, or use the built-in words if the CSV is missing"""
+    """Load the CSV word list or use the built-in words if the CSV can't be opened"""
 
     try:
         word_data = pd.read_csv(words_file)
@@ -65,7 +65,7 @@ def load_word_database():
     return word_data
 
 
-# GAME LOGIC
+#____GAME LOGIC____
 
 def theme_picker():
     return random.choice(themes)
@@ -118,8 +118,7 @@ def is_win(feedback):
 
     return True
 
-
-# BOARD AND INPUT
+#____BOARD AND INPUT____
 
 def draw_board(guesses, feedbacks):
     """Show all six rows of the board."""
@@ -209,7 +208,7 @@ def show_result(won, secret, number_of_guesses):
         print('Out of guesses! The word was', secret.upper())
 
 
-# POINTS AND LEADERBOARD
+#___POINTS AND LEADERBOARD___
 
 def calculate_points(won, number_of_guesses):
     """Give more points for solving the word in fewer guesses"""
@@ -237,10 +236,7 @@ def save_score(username, theme, won, number_of_guesses):
     points = calculate_points(won, number_of_guesses)
 
     new_game = pd.DataFrame(
-        [[username, str(datetime.date.today()), theme,
-          won, number_of_guesses, points]],
-        columns=score_columns)
-
+        [[username, str(datetime.date.today()), theme, won, number_of_guesses, points]], columns=score_columns)
     old_scores = load_scores()
     all_scores = pd.concat([old_scores, new_game], ignore_index=True)
     all_scores.to_csv(scores_file, index=False)
@@ -330,7 +326,9 @@ def show_leaderboard(username):
     scores = load_scores()
     board = build_leaderboard(scores)
 
-    print('=== LEADERBOARD ===')
+    print("╔═════ ∘◦ ⛧ﾐ ◦∘ ══════╗")
+    print("      LEADERBOARD      ")
+    print("╚═════ ∘◦ ミ⛧ ◦∘ ═════╝")
 
     if len(board) == 0:
         print('No games recorded yet.')
@@ -349,7 +347,7 @@ def show_leaderboard(username):
         print('Current winning streak:', current_streak)
         print('Longest winning streak:', best_streak)
 
-    print('===================')
+    print('⊹₊˚‧︵‿₊⊱·✶·⊰₊‿︵‧˚₊⊹')
 
 
 # MAIN GAME
@@ -397,10 +395,10 @@ def main():
     if len(word_data) == 0:
         print('There are no valid words in the word list')
         return
-
-    print('Welcome to BioWordle!')
+  
     username = input('Enter your username: ')
     username = username.strip().lower()
+    print(f"•─────⋅☾ Welcome to BioWordle {username}! ☽⋅─────•")
 
     if username == '':
         username = 'guest'
@@ -413,7 +411,7 @@ def main():
         play_again = input('Play again? (y/n): ')
         play_again = play_again.strip().lower()
 
-    print('Thanks for playing!')
+    print('•─────⋅☾ Thanks for playing! ☽⋅─────•')
 
 
 if __name__ == '__main__':
