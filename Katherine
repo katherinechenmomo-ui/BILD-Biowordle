@@ -5,6 +5,7 @@ import pandas as pd
 word_length = 5
 max_guess = 6
 THEMES = ['Cell Biology', 'Genetics and DNA', 'Anatomy', 'Ecology', 'Botany']
+score_file = 'scores.csv'
 
 
 def get_todays_theme():
@@ -65,23 +66,69 @@ def is_win(feedback):
     
     return True
 
+def save_result(name, theme, won, guesses_used):
+
+    '''Adds one row for this game to the scores file'''
+
+    row = pd.DataFrame([{'name': name, 'date': str(datetime.date.today()),
+                         'theme': theme, 'won': won, 'guesses': guesses_used}])
+    # only write the column headers if the file doesn't exist yet
+    row.to_csv(score_file, mode='a', header=not os.path.exists(score_file), index=False)
+
+
+def load_scores():
+
+    '''Reads all saved games (empty table if nobody has played yet)'''
+
+    if not os.path.exists(score_file):
+        return pd.DataFrame(columns=['name', 'date', 'theme', 'won', 'guesses'])
+    return pd.read_csv(score_file)
+
+
+def show_leaderboard():
+
+    '''Ranks players by their best win (fewest guesses) and shows name, theme, guesses'''
+
+    scores = load_scores()
+    wins = scores[scores['won']]          # only games that were won
+
+    if wins.empty:
+        print('\nNo winners yet - be the first!')
+        return
+
+    # fewest guesses first; keep only each player's best game
+    best = wins.sort_values('guesses', kind='stable').drop_duplicates('name')
+    best = best.head(5)                   # show the top 5
+
+    print('\n--- Leaderboard ---')
+    print(f'{"Rank":<6}{"Name":<12}{"Theme":<18}{"Guesses":<8}')
+    for rank, (_, row) in enumerate(best.iterrows(), start=1):
+        print(f'{rank:<6}{row["name"]:<12}{row["theme"]:<18}{row["guesses"]:<8}')
+
 
 def play_game(word_data):
+    name = input('Enter your name: ').strip().lower()
     theme = get_todays_theme()
     secret_word, definition = pick_secret_word(word_data, theme)
     print('Today\'s theme:', theme)
 
     won = False
+    guesses_used = max_guess
+
     for tries in range(max_guess):
-        guess = input('Guess ' + str(attempt + 1) + ': ').lower()   # makes guess
+        guess = input('Guess ' + str(tries + 1) + ': ').lower()   # makes guess
         feedback = score_guess(guess, secret_word)                  # makes feedback
         print(feedback)
 
         if is_win(feedback):
             print('You got it right!')
             won = True
+            guesses_used = tries + 1
             break
 
     if not won:
         print('Try again tomorrow. The word was', secret_word)
     print('Definition:', definition)
+
+    save_result(name, theme, won, guesses_used)
+    show_leaderboard()
