@@ -17,15 +17,15 @@ New York Times Wordle
 ## Team Contributions
 *In one sentence for each team member, please describe how they contributed to this project..*
 
-* Team Member 1:
+* Katherine Chen: Game logic and user statistics, score board display
 * Brianne Yamsuan: Interfaced scores and keyboard, player input, debugging, organizing functions
 * Team Member 3:
 
 ## AI Use Statement
 *Document how you used AI by addressing the following prompts:*
-1. **Which AI tool(s) did you use?** Include the date, model/version used. Example: “Claude Opus 5.5.”
-2. **How did you use AI on this project?** (e.g., to generate ideas, to debug code, to import data, to generate visualizations, to generate code markdown or descriptive text.)
-3. **Describe the prompt(s)/parameter(s)/or preferences(s) you used to get results.**
-4. **How did you verify your code?** In other words, how did you confirm or challenge the results/output?
+1. **Which AI tool(s) did you use?** Include the date, model/version used. "Claude Opus 5.5"
+2. **How did you use AI on this project?** to code snippets where the code used is beyond class coverage (ex: import os), debugging
+3. **Describe the prompt(s)/parameter(s)/or preferences(s) you used to get results.** "for example, I typed "Is there a way in Python to check if my user data file is available, and how do I incorporate it to deciding whether to display the scoreboard or not?"
+4. **How did you verify your code?** In other words, how did you confirm or challenge the results/output? There were inconsistencies in 
 
 *This is where you can import modules as needed. You can remove this step if is not required for your project.*
