@@ -9,6 +9,7 @@ import pandas as pd
 WORD_LENGTH = 5
 MAX_GUESSES = 6
 VALID_THEMES = ['Cell Biology', 'Genetics and DNA', 'Anatomy', 'Ecology', 'Botany']
+DEFAULT_WORD_FILE = 'biology_words.csv'
 DEFAULT_SCORE_FILE = 'scores.csv'
 
 
@@ -306,5 +307,16 @@ def run_unit_tests():
     print('All unit tests passed!')
 
 
+def verify_wordbank_csv(filepath=DEFAULT_WORD_FILE, expected_count=500):
+    '''annotate this yourself'''
+    word_df = load_word_database(filepath)
+
+    assert word_df is not None, 'CSV failed to load.'
+    assert len(word_df) == expected_count, f'Expected {expected_count} words, got {len(word_df)}.'
+    print(summarize_database(word_df))
+    return word_df
+
+
 if __name__ == '__main__':
     run_unit_tests()
+    verify_wordbank_csv()
