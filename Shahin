@@ -1,4 +1,4 @@
-'''annotate this yourself'''
+"""annotate this yourself"""
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -8,45 +8,53 @@ import pandas as pd
 # annotate this yourself
 WORD_LENGTH = 5
 MAX_GUESSES = 6
-VALID_THEMES = ['Cell Biology', 'Genetics and DNA', 'Anatomy', 'Ecology', 'Botany']
-DEFAULT_WORD_FILE = 'biology_words.csv'
-DEFAULT_SCORE_FILE = 'scores.csv'
+THEMES = ['Cell Biology', 'Genetics and DNA', 'Anatomy', 'Ecology', 'Botany']
+WORDS_FILE = 'biology_wordle_words.csv'
+SCORES_FILE = 'wordle_scores.csv'
+SCORE_COLUMNS = ['username', 'date', 'theme', 'won', 'guesses', 'points']
+FEEDBACK_COLORS = {'green', 'yellow', 'gray'}
 
 
 # ============================================================
 # annotate this yourself
 # ============================================================
 
-def validate_word_dataframe(word_df, expected_length=WORD_LENGTH, valid_themes=VALID_THEMES):
-    '''annotate this yourself'''
+def validate_word_dataframe(word_df, expected_length=WORD_LENGTH,
+                            valid_themes=THEMES):
+    """annotate this yourself"""
     if not isinstance(word_df, pd.DataFrame):
         raise TypeError('word_df must be a pandas DataFrame.')
 
     # annotate this yourself
-    required_columns = {'word', 'theme', 'definition'}
+    required_columns = {'word', 'theme'}
     if not required_columns.issubset(set(word_df.columns)):
         missing = sorted(required_columns - set(word_df.columns))
         raise ValueError(f'Missing required column(s): {missing}')
 
     # annotate this yourself
-    clean_df = word_df.dropna(subset=['word', 'theme', 'definition']).copy()
+    clean_df = word_df.dropna(subset=['word', 'theme']).copy()
     clean_df['word'] = clean_df['word'].astype(str).str.strip().str.lower()
     clean_df['theme'] = clean_df['theme'].astype(str).str.strip()
-    clean_df['definition'] = clean_df['definition'].astype(str).str.strip()
+
+    # The definition column is optional, since BioWordle doesn't use it
+    if 'definition' in clean_df.columns:
+        definitions = clean_df['definition'].fillna('')
+        clean_df['definition'] = definitions.astype(str).str.strip()
 
     # annotate this yourself
     valid_rows = (
         (clean_df['word'].str.len() == expected_length)
         & clean_df['word'].str.isalpha()
         & clean_df['theme'].isin(valid_themes)
-        & (clean_df['definition'].str.len() > 0)
     )
-    clean_df = clean_df[valid_rows].drop_duplicates(subset='word').reset_index(drop=True)
+    clean_df = clean_df[valid_rows].drop_duplicates(subset='word')
+    clean_df = clean_df.reset_index(drop=True)
 
     # annotate this yourself
     missing_themes = set(valid_themes) - set(clean_df['theme'].unique())
     if missing_themes:
-        raise ValueError(f'No valid words found for theme(s): {sorted(missing_themes)}')
+        print(f'Notice: No valid words found for theme(s): '
+              f'{sorted(missing_themes)}')
 
     dropped_rows = len(word_df) - len(clean_df)
     if dropped_rows > 0:
@@ -55,19 +63,21 @@ def validate_word_dataframe(word_df, expected_length=WORD_LENGTH, valid_themes=V
     return clean_df
 
 
-def load_word_database(filepath, expected_length=WORD_LENGTH, valid_themes=VALID_THEMES):
-    '''annotate this yourself'''
+def load_validated_words(filepath=WORDS_FILE, expected_length=WORD_LENGTH,
+                         valid_themes=THEMES):
+    """annotate this yourself"""
     try:
         raw_df = pd.read_csv(filepath)
     except (FileNotFoundError, pd.errors.EmptyDataError):
-        print(f"Error: Could not load '{filepath}'. Check that the file exists and is not empty.")
+        print(f"Error: Could not load '{filepath}'. "
+              f"Check that the file exists and is not empty.")
         return None
     else:
         return validate_word_dataframe(raw_df, expected_length, valid_themes)
 
 
 def summarize_database(word_df):
-    '''annotate this yourself'''
+    """annotate this yourself"""
     return word_df['theme'].value_counts().to_dict()
 
 
@@ -76,7 +86,7 @@ def summarize_database(word_df):
 # ============================================================
 
 def prompt_until_valid(prompt_text, validator):
-    '''annotate this yourself'''
+    """annotate this yourself"""
     while True:
         try:
             return validator(input(prompt_text))
@@ -84,32 +94,34 @@ def prompt_until_valid(prompt_text, validator):
             print(f'Invalid input: {err}')
 
 
-def validate_player_name(name):
-    '''annotate this yourself'''
+def validate_username(name):
+    """annotate this yourself"""
     if not isinstance(name, str):
-        raise TypeError('Player name must be a string.')
+        raise TypeError('Username must be a string.')
 
     cleaned_name = name.strip().lower()
     if not cleaned_name:
-        raise ValueError('Player name cannot be empty.')
+        return 'guest'
     if ',' in cleaned_name:
-        raise ValueError('Player name cannot contain commas.')
+        raise ValueError('Username cannot contain commas.')
     return cleaned_name
 
 
-def get_valid_name():
-    '''annotate this yourself'''
-    return prompt_until_valid('Enter your name: ', validate_player_name)
+def get_valid_username():
+    """annotate this yourself"""
+    return prompt_until_valid('Enter your username: ', validate_username)
 
 
-def validate_guess(guess, expected_length=WORD_LENGTH, previous_guesses=None, valid_words=None):
-    '''annotate this yourself'''
+def validate_guess(guess, expected_length=WORD_LENGTH, previous_guesses=None,
+                   valid_words=None):
+    """annotate this yourself"""
     if not isinstance(guess, str):
         raise TypeError('Guess must be a string.')
 
     cleaned_guess = guess.strip().lower()
     if len(cleaned_guess) != expected_length:
-        raise ValueError(f'Guess must be {expected_length} letters long (got {len(cleaned_guess)}).')
+        raise ValueError(f'Guess must be {expected_length} letters long '
+                         f'(got {len(cleaned_guess)}).')
     if not cleaned_guess.isalpha():
         raise ValueError('Guess must contain letters only (A-Z).')
     if previous_guesses is not None and cleaned_guess in previous_guesses:
@@ -119,43 +131,46 @@ def validate_guess(guess, expected_length=WORD_LENGTH, previous_guesses=None, va
     return cleaned_guess
 
 
-def get_valid_guess(attempt_number, previous_guesses, max_guesses=MAX_GUESSES,
-                    expected_length=WORD_LENGTH, valid_words=None):
-    '''annotate this yourself'''
-    validator = lambda raw_guess: validate_guess(
-        raw_guess, expected_length, previous_guesses, valid_words
-    )
-    return prompt_until_valid(f'Guess {attempt_number}/{max_guesses}: ', validator)
+def prompt_for_guess(attempt_number, previous_guesses,
+                     max_guesses=MAX_GUESSES, expected_length=WORD_LENGTH,
+                     valid_words=None):
+    """annotate this yourself"""
+    def validator(raw_guess):
+        return validate_guess(raw_guess, expected_length, previous_guesses,
+                              valid_words)
+
+    return prompt_until_valid(f'Guess {attempt_number}/{max_guesses}: ',
+                              validator)
 
 
 def format_feedback(guess, feedback):
-    '''annotate this yourself'''
-    color_blocks = {'green': '🟩', 'yellow': '🟨', 'gray': '⬜'}
-
+    """annotate this yourself"""
     if len(guess) != len(feedback):
         raise ValueError('Guess and feedback must have the same length.')
-    if not set(feedback).issubset(set(color_blocks.keys())):
-        raise ValueError(f'Invalid feedback color(s): {sorted(set(feedback) - set(color_blocks))}')
+    if not set(feedback).issubset(FEEDBACK_COLORS):
+        bad_colors = sorted(set(feedback) - FEEDBACK_COLORS)
+        raise ValueError(f'Invalid feedback color(s): {bad_colors}')
 
-    squares = ''.join([color_blocks[color] for color in feedback])
-    return f'{guess.upper()}  {squares}'
+    tiles = []
+    for letter, color in zip(guess, feedback):
+        tiles.append('[' + letter.upper() + ':' + color.upper() + ']')
+    return ' '.join(tiles)
 
 
 # ============================================================
 # annotate this yourself
 # ============================================================
 
-def read_scores_safely(filepath=DEFAULT_SCORE_FILE):
-    '''annotate this yourself'''
-    columns = ['name', 'date', 'theme', 'won', 'guesses']
+def read_scores_safely(filepath=SCORES_FILE):
+    """annotate this yourself"""
     try:
         return pd.read_csv(filepath)
     except (FileNotFoundError, pd.errors.EmptyDataError):
-        return pd.DataFrame(columns=columns)
+        return pd.DataFrame(columns=SCORE_COLUMNS)
 
 
 def safe_mean(values):
-    '''annotate this yourself'''
+    """annotate this yourself"""
     try:
         series = pd.Series(values)
         return np.nan if series.empty else float(series.mean())
@@ -164,7 +179,7 @@ def safe_mean(values):
 
 
 def calculate_streaks(won_flags):
-    '''annotate this yourself'''
+    """annotate this yourself"""
     current_streak = 0
     max_streak = 0
     for did_win in won_flags:
@@ -173,36 +188,45 @@ def calculate_streaks(won_flags):
     return current_streak, max_streak
 
 
-def calculate_player_stats(scores_df, player_name, max_guesses=MAX_GUESSES):
-    '''annotate this yourself'''
-    cleaned_name = validate_player_name(player_name)
+def calculate_player_stats(scores_df, username, max_guesses=MAX_GUESSES):
+    """annotate this yourself"""
+    cleaned_name = validate_username(username)
     distribution = {guess_num: 0 for guess_num in range(1, max_guesses + 1)}
 
     # annotate this yourself
     if scores_df.empty:
         player_rows = scores_df
     else:
-        is_player = scores_df['name'].astype(str).str.strip().str.lower() == cleaned_name
-        player_rows = scores_df[is_player]
+        names = scores_df['username'].astype(str).str.strip().str.lower()
+        player_rows = scores_df[names == cleaned_name]
 
     games_played = len(player_rows)
     if games_played == 0:
         return {
             'games_played': 0, 'games_won': 0, 'win_rate': 0.0,
             'current_streak': 0, 'max_streak': 0,
-            'avg_guesses': np.nan, 'guess_distribution': distribution,
+            'avg_guesses': np.nan, 'total_points': 0,
+            'guess_distribution': distribution,
         }
 
     # annotate this yourself
-    won_flags = player_rows['won'].astype(str).str.strip().str.lower() == 'true'
+    won_text = player_rows['won'].astype(str).str.strip().str.lower()
+    won_flags = won_text == 'true'
     winning_guesses = player_rows.loc[won_flags, 'guesses']
     games_won = int(won_flags.sum())
     current_streak, max_streak = calculate_streaks(won_flags)
 
     # annotate this yourself
-    for guess_count in pd.to_numeric(winning_guesses, errors='coerce').dropna().astype(int):
+    win_counts = pd.to_numeric(winning_guesses, errors='coerce').dropna()
+    for guess_count in win_counts.astype(int):
         if guess_count in distribution:
             distribution[guess_count] += 1
+
+    # annotate this yourself
+    total_points = 0
+    if 'points' in player_rows.columns:
+        points = pd.to_numeric(player_rows['points'], errors='coerce')
+        total_points = int(points.fillna(0).sum())
 
     return {
         'games_played': games_played,
@@ -211,25 +235,31 @@ def calculate_player_stats(scores_df, player_name, max_guesses=MAX_GUESSES):
         'current_streak': current_streak,
         'max_streak': max_streak,
         'avg_guesses': safe_mean(winning_guesses) if games_won > 0 else np.nan,
+        'total_points': total_points,
         'guess_distribution': distribution,
     }
 
 
-def display_player_stats(player_name, score_file=DEFAULT_SCORE_FILE):
-    '''annotate this yourself'''
-    stats = calculate_player_stats(read_scores_safely(score_file), player_name)
-    avg_text = f"{stats['avg_guesses']:.2f}" if not np.isnan(stats['avg_guesses']) else 'N/A'
+def display_player_stats(username, score_file=SCORES_FILE):
+    """annotate this yourself"""
+    stats = calculate_player_stats(read_scores_safely(score_file), username)
+    if np.isnan(stats['avg_guesses']):
+        avg_text = 'N/A'
+    else:
+        avg_text = f"{stats['avg_guesses']:.2f}"
 
-    print(f'\n--- Stats for {player_name} ---')
+    print(f'\n--- Stats for {username} ---')
     print(f"Games Played:   {stats['games_played']}")
     print(f"Games Won:      {stats['games_won']} ({stats['win_rate']:.1f}%)")
-    print(f"Current Streak: {stats['current_streak']} (Max: {stats['max_streak']})")
+    print(f"Current Streak: {stats['current_streak']} "
+          f"(Max: {stats['max_streak']})")
     print(f'Avg Guesses:    {avg_text}')
+    print(f"Total Points:   {stats['total_points']}")
     return stats
 
 
-def plot_guess_distribution(stats, player_name):
-    '''annotate this yourself'''
+def plot_guess_distribution(stats, username):
+    """annotate this yourself"""
     if stats['games_won'] == 0:
         print('No wins yet to plot guess distribution.')
         return
@@ -244,7 +274,7 @@ def plot_guess_distribution(stats, player_name):
     plt.yticks(range(0, max(win_counts) + 2))
     plt.xlabel('Guesses Needed to Win')
     plt.ylabel('Number of Wins')
-    plt.title(f'Guess Distribution for {player_name}')
+    plt.title(f'Guess Distribution for {username}')
     plt.tight_layout()
     plt.show()
 
@@ -254,65 +284,91 @@ def plot_guess_distribution(stats, player_name):
 # ============================================================
 
 def assert_raises(error_type, func, *args, **kwargs):
-    '''annotate this yourself'''
+    """annotate this yourself"""
     try:
         func(*args, **kwargs)
     except error_type:
         return
-    raise AssertionError(f'Expected {error_type.__name__} for {func.__name__}.')
+    raise AssertionError(
+        f'Expected {error_type.__name__} for {func.__name__}.')
 
 
 def run_unit_tests():
-    '''annotate this yourself'''
+    """annotate this yourself"""
     # annotate this yourself
     mock_words = pd.DataFrame([
-        {'word': ' Cells ', 'theme': 'Cell Biology', 'definition': 'Basic unit of life'},
-        {'word': 'genes', 'theme': 'Genetics and DNA', 'definition': 'Units of heredity'},
+        {'word': ' Cells ', 'theme': 'Cell Biology',
+         'definition': 'Basic unit of life'},
+        {'word': 'genes', 'theme': 'Genetics and DNA',
+         'definition': 'Units of heredity'},
         {'word': 'heart', 'theme': 'Anatomy', 'definition': 'Pumps blood'},
-        {'word': 'biome', 'theme': 'Ecology', 'definition': 'Major ecosystem'},
-        {'word': 'xylem', 'theme': 'Botany', 'definition': 'Water-transport tissue'},
+        {'word': 'biome', 'theme': 'Ecology',
+         'definition': 'Major ecosystem'},
+        {'word': 'xylem', 'theme': 'Botany',
+         'definition': 'Water-transport tissue'},
         {'word': 'cells', 'theme': 'Cell Biology', 'definition': 'Duplicate'},
-        {'word': 'dna', 'theme': 'Genetics and DNA', 'definition': 'Too short'},
-        {'word': 'cel1s', 'theme': 'Cell Biology', 'definition': 'Contains digit'},
+        {'word': 'dna', 'theme': 'Genetics and DNA',
+         'definition': 'Too short'},
+        {'word': 'cel1s', 'theme': 'Cell Biology',
+         'definition': 'Contains digit'},
     ])
     clean_words = validate_word_dataframe(mock_words)
-    assert len(clean_words) == 5 and summarize_database(clean_words)['Botany'] == 1
-    assert load_word_database('missing_file.csv') is None
-    assert_raises(ValueError, validate_word_dataframe, pd.DataFrame([{'word': 'cells'}]))
+    assert len(clean_words) == 5
+    assert summarize_database(clean_words)['Botany'] == 1
+    assert load_validated_words('missing_file.csv') is None
+    assert_raises(ValueError, validate_word_dataframe,
+                  pd.DataFrame([{'word': 'cells'}]))
+
+    # The definition column is optional (BioWordle's word list has none)
+    no_definitions = pd.DataFrame([{'word': 'genes',
+                                    'theme': 'Genetics and DNA'}])
+    assert len(validate_word_dataframe(no_definitions)) == 1
 
     # annotate this yourself
     assert validate_guess('  BiOmE ') == 'biome'
     for bad_guess in ['', 'rna', 'mitosis', 'gen3s', 'ge!ne']:
         assert_raises(ValueError, validate_guess, bad_guess)
     assert_raises(TypeError, validate_guess, 12345)
-    assert_raises(ValueError, validate_guess, 'biome', previous_guesses=['biome'])
-    assert_raises(ValueError, validate_player_name, 'alex,smith')
+    assert_raises(ValueError, validate_guess, 'biome',
+                  previous_guesses=['biome'])
+    assert_raises(ValueError, validate_username, 'alex,smith')
+    assert validate_username('   ') == 'guest'
+    assert validate_username('  Alex ') == 'alex'
 
     # annotate this yourself
-    assert format_feedback('cells', ['green', 'yellow', 'gray', 'green', 'gray']) == 'CELLS  🟩🟨⬜🟩⬜'
+    expected_row = '[C:GREEN] [E:YELLOW] [L:GRAY] [L:GREEN] [S:GRAY]'
+    shown = format_feedback('cells',
+                            ['green', 'yellow', 'gray', 'green', 'gray'])
+    assert shown == expected_row
     assert np.isnan(safe_mean([1, 2, 'bad', 4]))
 
     # annotate this yourself
     mock_scores = pd.DataFrame([
-        {'name': 'shahin', 'date': '2026-12-01', 'theme': 'Anatomy', 'won': True, 'guesses': 2},
-        {'name': 'shahin', 'date': '2026-12-02', 'theme': 'Ecology', 'won': True, 'guesses': 4},
-        {'name': 'shahin', 'date': '2026-12-03', 'theme': 'Botany', 'won': False, 'guesses': 6},
-        {'name': 'shahin', 'date': '2026-12-04', 'theme': 'Cell Biology', 'won': True, 'guesses': 3},
+        {'username': 'shahin', 'date': '2026-12-01', 'theme': 'Anatomy',
+         'won': True, 'guesses': 2, 'points': 50},
+        {'username': 'shahin', 'date': '2026-12-02', 'theme': 'Ecology',
+         'won': True, 'guesses': 4, 'points': 30},
+        {'username': 'shahin', 'date': '2026-12-03', 'theme': 'Botany',
+         'won': False, 'guesses': 6, 'points': 0},
+        {'username': 'shahin', 'date': '2026-12-04', 'theme': 'Cell Biology',
+         'won': True, 'guesses': 3, 'points': 40},
     ])
     stats = calculate_player_stats(mock_scores, 'Shahin')
     assert stats['games_played'] == 4 and stats['games_won'] == 3
     assert stats['win_rate'] == 75.0 and stats['avg_guesses'] == 3.0
     assert stats['max_streak'] == 2 and stats['current_streak'] == 1
+    assert stats['total_points'] == 120
 
     print('All unit tests passed!')
 
 
-def verify_wordbank_csv(filepath=DEFAULT_WORD_FILE, expected_count=500):
-    '''annotate this yourself'''
-    word_df = load_word_database(filepath)
+def verify_wordbank_csv(filepath=WORDS_FILE, expected_count=500):
+    """annotate this yourself"""
+    word_df = load_validated_words(filepath)
 
     assert word_df is not None, 'CSV failed to load.'
-    assert len(word_df) == expected_count, f'Expected {expected_count} words, got {len(word_df)}.'
+    assert len(word_df) == expected_count, (
+        f'Expected {expected_count} words, got {len(word_df)}.')
     print(summarize_database(word_df))
     return word_df
 
