@@ -2,7 +2,7 @@ import datetime
 
 import pandas as pd
 
-from Katherine import get_todays_theme, show_best_wins
+from biowordle_theme_rankings.py import get_todays_theme, show_best_wins
 
 WORD_LENGTH = 5
 MAX_GUESSES = 6
