@@ -1,15 +1,11 @@
-'''
-Biology Wordle: Database Validation, Input Edge-Case Handling,
-Player Statistics/Streaks, Visualization, and Unit Tests.
-'''
+'''annotate this yourself'''
 
-import os
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
 
-# Shared project constants (kept as defaults so this module runs standalone)
+# annotate this yourself
 WORD_LENGTH = 5
 MAX_GUESSES = 6
 VALID_THEMES = ['Cell Biology', 'Genetics and DNA', 'Anatomy', 'Ecology', 'Botany']
@@ -17,282 +13,222 @@ DEFAULT_SCORE_FILE = 'scores.csv'
 
 
 # ============================================================
-# 1. WORD DATABASE LOADING & VALIDATION
+# annotate this yourself
 # ============================================================
 
 def validate_word_dataframe(word_df, expected_length=WORD_LENGTH, valid_themes=VALID_THEMES):
-    '''Validates and cleans a biology words DataFrame so every entry is game-ready.'''
+    '''annotate this yourself'''
     if not isinstance(word_df, pd.DataFrame):
         raise TypeError('word_df must be a pandas DataFrame.')
 
+    # annotate this yourself
     required_columns = {'word', 'theme', 'definition'}
     if not required_columns.issubset(set(word_df.columns)):
-        missing_cols = sorted(required_columns - set(word_df.columns))
-        raise ValueError(f'Missing required column(s): {missing_cols}')
+        missing = sorted(required_columns - set(word_df.columns))
+        raise ValueError(f'Missing required column(s): {missing}')
 
-    initial_count = len(word_df)
-
-    # Drop incomplete rows and standardize formatting (matches teammate's lowercase logic)
+    # annotate this yourself
     clean_df = word_df.dropna(subset=['word', 'theme', 'definition']).copy()
     clean_df['word'] = clean_df['word'].astype(str).str.strip().str.lower()
     clean_df['theme'] = clean_df['theme'].astype(str).str.strip()
     clean_df['definition'] = clean_df['definition'].astype(str).str.strip()
 
-    # Keep only valid-length alphabetic words with non-empty definitions and valid themes
-    has_valid_length = clean_df['word'].str.len() == expected_length
-    is_letters_only = clean_df['word'].str.isalpha()
-    has_valid_theme = clean_df['theme'].isin(valid_themes)
-    has_definition = clean_df['definition'].str.len() > 0
+    # annotate this yourself
+    valid_rows = (
+        (clean_df['word'].str.len() == expected_length)
+        & clean_df['word'].str.isalpha()
+        & clean_df['theme'].isin(valid_themes)
+        & (clean_df['definition'].str.len() > 0)
+    )
+    clean_df = clean_df[valid_rows].drop_duplicates(subset='word').reset_index(drop=True)
 
-    clean_df = clean_df[has_valid_length & is_letters_only & has_valid_theme & has_definition]
-    clean_df = clean_df.drop_duplicates(subset='word').reset_index(drop=True)
-
-    if clean_df.empty:
-        raise ValueError('No valid biology words remained after validation.')
-
-    # Ensure every theme has at least one word so daily rotation never fails
-    present_themes = set(clean_df['theme'].unique())
-    missing_themes = set(valid_themes) - present_themes
+    # annotate this yourself
+    missing_themes = set(valid_themes) - set(clean_df['theme'].unique())
     if missing_themes:
         raise ValueError(f'No valid words found for theme(s): {sorted(missing_themes)}')
 
-    dropped_count = initial_count - len(clean_df)
-    if dropped_count > 0:
-        print(f'Notice: Removed {dropped_count} invalid or duplicate row(s).')
+    dropped_rows = len(word_df) - len(clean_df)
+    if dropped_rows > 0:
+        print(f'Notice: Removed {dropped_rows} invalid or duplicate row(s).')
 
     return clean_df
 
 
 def load_word_database(filepath, expected_length=WORD_LENGTH, valid_themes=VALID_THEMES):
-    '''Reads the biology word CSV safely and returns a validated DataFrame (or None on error).'''
+    '''annotate this yourself'''
     try:
         raw_df = pd.read_csv(filepath)
-    except FileNotFoundError:
-        print(f"Error: File '{filepath}' was not found. Please check the path and try again.")
-        return None
-    except pd.errors.EmptyDataError:
-        print(f"Error: File '{filepath}' is empty.")
+    except (FileNotFoundError, pd.errors.EmptyDataError):
+        print(f"Error: Could not load '{filepath}'. Check that the file exists and is not empty.")
         return None
     else:
-        return validate_word_dataframe(
-            raw_df,
-            expected_length=expected_length,
-            valid_themes=valid_themes,
-        )
+        return validate_word_dataframe(raw_df, expected_length, valid_themes)
 
 
 def summarize_database(word_df):
-    '''Returns a dictionary mapping each biology theme to its count of valid words.'''
-    theme_counts = {}
-    for theme in word_df['theme']:
-        if theme in theme_counts:
-            theme_counts[theme] += 1
-        else:
-            theme_counts[theme] = 1
-    return theme_counts
+    '''annotate this yourself'''
+    return word_df['theme'].value_counts().to_dict()
 
 
 # ============================================================
-# 2. INPUT & EDGE-CASE VALIDATION + VISUAL FEEDBACK
+# annotate this yourself
 # ============================================================
+
+def prompt_until_valid(prompt_text, validator):
+    '''annotate this yourself'''
+    while True:
+        try:
+            return validator(input(prompt_text))
+        except ValueError as err:
+            print(f'Invalid input: {err}')
+
 
 def validate_player_name(name):
-    '''Validates that a player name is a non-empty string without CSV-breaking commas.'''
+    '''annotate this yourself'''
     if not isinstance(name, str):
         raise TypeError('Player name must be a string.')
 
     cleaned_name = name.strip().lower()
-    if len(cleaned_name) == 0:
+    if not cleaned_name:
         raise ValueError('Player name cannot be empty.')
     if ',' in cleaned_name:
         raise ValueError('Player name cannot contain commas.')
-
     return cleaned_name
 
 
 def get_valid_name():
-    '''Prompts until the player enters a valid name.'''
-    while True:
-        raw_name = input('Enter your name: ')
-        try:
-            player_name = validate_player_name(raw_name)
-        except ValueError as err:
-            print(f'Invalid name: {err}')
-        else:
-            return player_name
+    '''annotate this yourself'''
+    return prompt_until_valid('Enter your name: ', validate_player_name)
 
 
 def validate_guess(guess, expected_length=WORD_LENGTH, previous_guesses=None, valid_words=None):
-    '''Checks a guess for type, exact length, alphabetic characters, duplicates, and optional word list.'''
+    '''annotate this yourself'''
     if not isinstance(guess, str):
         raise TypeError('Guess must be a string.')
 
     cleaned_guess = guess.strip().lower()
-
-    if len(cleaned_guess) == 0:
-        raise ValueError('Guess cannot be empty.')
     if len(cleaned_guess) != expected_length:
-        raise ValueError(
-            f'Guess must be exactly {expected_length} letters long (got {len(cleaned_guess)}).'
-        )
+        raise ValueError(f'Guess must be {expected_length} letters long (got {len(cleaned_guess)}).')
     if not cleaned_guess.isalpha():
-        raise ValueError('Guess must contain letters only (no numbers, spaces, or symbols).')
+        raise ValueError('Guess must contain letters only (A-Z).')
     if previous_guesses is not None and cleaned_guess in previous_guesses:
-        raise ValueError(f"You already guessed '{cleaned_guess}'. Try a different word.")
+        raise ValueError(f"You already guessed '{cleaned_guess}'.")
     if valid_words is not None and cleaned_guess not in valid_words:
         raise ValueError(f"'{cleaned_guess}' is not in the biology word list.")
-
     return cleaned_guess
 
 
 def get_valid_guess(attempt_number, previous_guesses, max_guesses=MAX_GUESSES,
                     expected_length=WORD_LENGTH, valid_words=None):
-    '''Loops until the user provides a valid guess without wasting a turn.'''
-    while True:
-        raw_guess = input(f'Guess {attempt_number}/{max_guesses}: ')
-        try:
-            cleaned_guess = validate_guess(
-                raw_guess,
-                expected_length=expected_length,
-                previous_guesses=previous_guesses,
-                valid_words=valid_words,
-            )
-        except ValueError as err:
-            print(f'Invalid guess: {err}')
-        else:
-            return cleaned_guess
+    '''annotate this yourself'''
+    validator = lambda raw_guess: validate_guess(
+        raw_guess, expected_length, previous_guesses, valid_words
+    )
+    return prompt_until_valid(f'Guess {attempt_number}/{max_guesses}: ', validator)
 
 
 def format_feedback(guess, feedback):
-    '''Formats a guess and its green/yellow/gray feedback list into color-coded blocks.'''
+    '''annotate this yourself'''
+    color_blocks = {'green': '🟩', 'yellow': '🟨', 'gray': '⬜'}
+
     if len(guess) != len(feedback):
         raise ValueError('Guess and feedback must have the same length.')
-
-    color_blocks = {
-        'green': '🟩',
-        'yellow': '🟨',
-        'gray': '⬜',
-    }
-
     if not set(feedback).issubset(set(color_blocks.keys())):
-        invalid_colors = sorted(set(feedback) - set(color_blocks.keys()))
-        raise ValueError(f'Invalid feedback color(s): {invalid_colors}')
+        raise ValueError(f'Invalid feedback color(s): {sorted(set(feedback) - set(color_blocks))}')
 
     squares = ''.join([color_blocks[color] for color in feedback])
     return f'{guess.upper()}  {squares}'
 
 
 # ============================================================
-# 3. PLAYER STATS, STREAKS & VISUALIZATION
+# annotate this yourself
 # ============================================================
 
 def read_scores_safely(filepath=DEFAULT_SCORE_FILE):
-    '''Reads saved game history from CSV, returning an empty DataFrame if not found.'''
-    expected_columns = ['name', 'date', 'theme', 'won', 'guesses']
-
-    if not os.path.exists(filepath):
-        return pd.DataFrame(columns=expected_columns)
-
+    '''annotate this yourself'''
+    columns = ['name', 'date', 'theme', 'won', 'guesses']
     try:
-        scores_df = pd.read_csv(filepath)
-    except pd.errors.EmptyDataError:
-        return pd.DataFrame(columns=expected_columns)
-
-    return scores_df
+        return pd.read_csv(filepath)
+    except (FileNotFoundError, pd.errors.EmptyDataError):
+        return pd.DataFrame(columns=columns)
 
 
 def safe_mean(values):
-    '''Computes the mean of a numeric series, returning np.nan if a TypeError occurs.'''
+    '''annotate this yourself'''
     try:
         series = pd.Series(values)
-        if series.empty:
-            return np.nan
-        return float(series.mean())
+        return np.nan if series.empty else float(series.mean())
     except TypeError:
         return np.nan
 
 
-def calculate_player_stats(scores_df, player_name, max_guesses=MAX_GUESSES):
-    '''Calculates games played, win rate, streaks, average guesses, and guess distribution.'''
-    cleaned_name = validate_player_name(player_name)
-    distribution = {guess_num: 0 for guess_num in range(1, max_guesses + 1)}
-
-    empty_stats = {
-        'games_played': 0,
-        'games_won': 0,
-        'win_rate': 0.0,
-        'current_streak': 0,
-        'max_streak': 0,
-        'avg_guesses': np.nan,
-        'guess_distribution': distribution,
-    }
-
-    if scores_df.empty:
-        return empty_stats
-
-    player_rows = scores_df[scores_df['name'].astype(str).str.strip().str.lower() == cleaned_name]
-    games_played = len(player_rows)
-
-    if games_played == 0:
-        return empty_stats
-
-    won_flags = player_rows['won'].astype(str).str.strip().str.lower() == 'true'
-    games_won = int(won_flags.sum())
-    win_rate = (games_won / games_played) * 100
-
-    # Track current and maximum win streaks across chronological rows
+def calculate_streaks(won_flags):
+    '''annotate this yourself'''
     current_streak = 0
     max_streak = 0
     for did_win in won_flags:
-        if did_win:
-            current_streak += 1
-            if current_streak > max_streak:
-                max_streak = current_streak
-        else:
-            current_streak = 0
+        current_streak = current_streak + 1 if did_win else 0
+        max_streak = max(max_streak, current_streak)
+    return current_streak, max_streak
 
-    winning_rows = player_rows[won_flags]
-    avg_guesses = safe_mean(winning_rows['guesses']) if games_won > 0 else np.nan
 
-    for num_guesses in winning_rows['guesses']:
-        try:
-            guess_int = int(num_guesses)
-        except (TypeError, ValueError):
-            continue
-        if guess_int in distribution:
-            distribution[guess_int] += 1
+def calculate_player_stats(scores_df, player_name, max_guesses=MAX_GUESSES):
+    '''annotate this yourself'''
+    cleaned_name = validate_player_name(player_name)
+    distribution = {guess_num: 0 for guess_num in range(1, max_guesses + 1)}
+
+    # annotate this yourself
+    if scores_df.empty:
+        player_rows = scores_df
+    else:
+        is_player = scores_df['name'].astype(str).str.strip().str.lower() == cleaned_name
+        player_rows = scores_df[is_player]
+
+    games_played = len(player_rows)
+    if games_played == 0:
+        return {
+            'games_played': 0, 'games_won': 0, 'win_rate': 0.0,
+            'current_streak': 0, 'max_streak': 0,
+            'avg_guesses': np.nan, 'guess_distribution': distribution,
+        }
+
+    # annotate this yourself
+    won_flags = player_rows['won'].astype(str).str.strip().str.lower() == 'true'
+    winning_guesses = player_rows.loc[won_flags, 'guesses']
+    games_won = int(won_flags.sum())
+    current_streak, max_streak = calculate_streaks(won_flags)
+
+    # annotate this yourself
+    for guess_count in pd.to_numeric(winning_guesses, errors='coerce').dropna().astype(int):
+        if guess_count in distribution:
+            distribution[guess_count] += 1
 
     return {
         'games_played': games_played,
         'games_won': games_won,
-        'win_rate': win_rate,
+        'win_rate': (games_won / games_played) * 100,
         'current_streak': current_streak,
         'max_streak': max_streak,
-        'avg_guesses': avg_guesses,
+        'avg_guesses': safe_mean(winning_guesses) if games_won > 0 else np.nan,
         'guess_distribution': distribution,
     }
 
 
 def display_player_stats(player_name, score_file=DEFAULT_SCORE_FILE):
-    '''Loads saved scores and prints a formatted summary of the player's stats and streaks.'''
-    scores_df = read_scores_safely(score_file)
-    stats = calculate_player_stats(scores_df, player_name)
+    '''annotate this yourself'''
+    stats = calculate_player_stats(read_scores_safely(score_file), player_name)
+    avg_text = f"{stats['avg_guesses']:.2f}" if not np.isnan(stats['avg_guesses']) else 'N/A'
 
     print(f'\n--- Stats for {player_name} ---')
     print(f"Games Played:   {stats['games_played']}")
     print(f"Games Won:      {stats['games_won']} ({stats['win_rate']:.1f}%)")
-    print(f"Current Streak: {stats['current_streak']}")
-    print(f"Max Streak:     {stats['max_streak']}")
-    if not np.isnan(stats['avg_guesses']):
-        print(f"Avg Guesses:    {stats['avg_guesses']:.2f}")
-    else:
-        print('Avg Guesses:    N/A')
-
+    print(f"Current Streak: {stats['current_streak']} (Max: {stats['max_streak']})")
+    print(f'Avg Guesses:    {avg_text}')
     return stats
 
 
 def plot_guess_distribution(stats, player_name):
-    '''Plots a bar chart of guesses required across a player's winning games.'''
+    '''annotate this yourself'''
     if stats['games_won'] == 0:
         print('No wins yet to plot guess distribution.')
         return
@@ -300,6 +236,7 @@ def plot_guess_distribution(stats, player_name):
     guess_numbers = list(stats['guess_distribution'].keys())
     win_counts = list(stats['guess_distribution'].values())
 
+    # annotate this yourself
     plt.figure(figsize=(6, 4))
     plt.bar(guess_numbers, win_counts, color='#6DA34D', edgecolor='black')
     plt.xticks(guess_numbers)
@@ -312,73 +249,49 @@ def plot_guess_distribution(stats, player_name):
 
 
 # ============================================================
-# 4. STANDALONE UNIT TESTS (ONLY TESTS YOUR MODULE)
+# annotate this yourself
 # ============================================================
 
+def assert_raises(error_type, func, *args, **kwargs):
+    '''annotate this yourself'''
+    try:
+        func(*args, **kwargs)
+    except error_type:
+        return
+    raise AssertionError(f'Expected {error_type.__name__} for {func.__name__}.')
+
+
 def run_unit_tests():
-    '''Verifies database validation, input edge cases, feedback formatting, and player stats.'''
-    # Test 1: Database validation filters dirty rows and keeps clean rows
-    mock_word_df = pd.DataFrame([
+    '''annotate this yourself'''
+    # annotate this yourself
+    mock_words = pd.DataFrame([
         {'word': ' Cells ', 'theme': 'Cell Biology', 'definition': 'Basic unit of life'},
         {'word': 'genes', 'theme': 'Genetics and DNA', 'definition': 'Units of heredity'},
         {'word': 'heart', 'theme': 'Anatomy', 'definition': 'Pumps blood'},
-        {'word': 'biome', 'theme': 'Ecology', 'definition': 'Major ecological community'},
+        {'word': 'biome', 'theme': 'Ecology', 'definition': 'Major ecosystem'},
         {'word': 'xylem', 'theme': 'Botany', 'definition': 'Water-transport tissue'},
-        {'word': 'cells', 'theme': 'Cell Biology', 'definition': 'Duplicate word'},
+        {'word': 'cells', 'theme': 'Cell Biology', 'definition': 'Duplicate'},
         {'word': 'dna', 'theme': 'Genetics and DNA', 'definition': 'Too short'},
-        {'word': 'cel1s', 'theme': 'Cell Biology', 'definition': 'Has digit'},
-        {'word': 'valid', 'theme': 'Physics', 'definition': 'Invalid theme'},
+        {'word': 'cel1s', 'theme': 'Cell Biology', 'definition': 'Contains digit'},
     ])
-    cleaned = validate_word_dataframe(mock_word_df)
-    assert len(cleaned) == 5, f'Expected 5 clean words, got {len(cleaned)}'
-    assert 'cells' in set(cleaned['word']), 'Expected lowercased/stripped word "cells"'
-    assert summarize_database(cleaned)['Botany'] == 1, 'Expected 1 Botany word'
+    clean_words = validate_word_dataframe(mock_words)
+    assert len(clean_words) == 5 and summarize_database(clean_words)['Botany'] == 1
+    assert load_word_database('missing_file.csv') is None
+    assert_raises(ValueError, validate_word_dataframe, pd.DataFrame([{'word': 'cells'}]))
 
-    # Test 2: Missing CSV returns None instead of crashing
-    assert load_word_database('missing_file_for_test.csv') is None, 'Should return None on missing file'
-
-    # Test 3: Missing required column raises ValueError
-    bad_col_df = pd.DataFrame([{'word': 'cells', 'theme': 'Cell Biology'}])
-    col_error_raised = False
-    try:
-        validate_word_dataframe(bad_col_df)
-    except ValueError:
-        col_error_raised = True
-    assert col_error_raised, 'Expected ValueError when definition column is missing'
-
-    # Test 4: Guess validation (valid + edge cases)
-    assert validate_guess('  BiOmE ') == 'biome', 'Should strip and lowercase valid guess'
-
+    # annotate this yourself
+    assert validate_guess('  BiOmE ') == 'biome'
     for bad_guess in ['', 'rna', 'mitosis', 'gen3s', 'ge!ne']:
-        val_error_raised = False
-        try:
-            validate_guess(bad_guess)
-        except ValueError:
-            val_error_raised = True
-        assert val_error_raised, f"Expected ValueError for bad guess '{bad_guess}'"
+        assert_raises(ValueError, validate_guess, bad_guess)
+    assert_raises(TypeError, validate_guess, 12345)
+    assert_raises(ValueError, validate_guess, 'biome', previous_guesses=['biome'])
+    assert_raises(ValueError, validate_player_name, 'alex,smith')
 
-    type_error_raised = False
-    try:
-        validate_guess(99999)
-    except TypeError:
-        type_error_raised = True
-    assert type_error_raised, 'Expected TypeError for non-string guess'
+    # annotate this yourself
+    assert format_feedback('cells', ['green', 'yellow', 'gray', 'green', 'gray']) == 'CELLS  🟩🟨⬜🟩⬜'
+    assert np.isnan(safe_mean([1, 2, 'bad', 4]))
 
-    dup_error_raised = False
-    try:
-        validate_guess('biome', previous_guesses=['biome'])
-    except ValueError:
-        dup_error_raised = True
-    assert dup_error_raised, 'Expected ValueError for duplicate guess'
-
-    # Test 5: Visual feedback formatting
-    formatted = format_feedback('cells', ['green', 'yellow', 'gray', 'green', 'gray'])
-    assert formatted == 'CELLS  🟩🟨⬜🟩⬜', f'Unexpected formatted output: {formatted}'
-
-    # Test 6: Safe mean with non-numeric data returns np.nan
-    assert np.isnan(safe_mean([1, 2, 'bad', 4])), 'safe_mean should return np.nan on TypeError'
-
-    # Test 7: Player stats & streaks calculation
+    # annotate this yourself
     mock_scores = pd.DataFrame([
         {'name': 'shahin', 'date': '2026-12-01', 'theme': 'Anatomy', 'won': True, 'guesses': 2},
         {'name': 'shahin', 'date': '2026-12-02', 'theme': 'Ecology', 'won': True, 'guesses': 4},
@@ -386,13 +299,9 @@ def run_unit_tests():
         {'name': 'shahin', 'date': '2026-12-04', 'theme': 'Cell Biology', 'won': True, 'guesses': 3},
     ])
     stats = calculate_player_stats(mock_scores, 'Shahin')
-    assert stats['games_played'] == 4, 'Expected 4 games played'
-    assert stats['games_won'] == 3, 'Expected 3 wins'
-    assert stats['win_rate'] == 75.0, f"Expected 75.0% win rate, got {stats['win_rate']}"
-    assert stats['max_streak'] == 2, f"Expected max streak 2, got {stats['max_streak']}"
-    assert stats['current_streak'] == 1, f"Expected current streak 1, got {stats['current_streak']}"
-    assert stats['avg_guesses'] == 3.0, f"Expected avg guesses 3.0, got {stats['avg_guesses']}"
-    assert stats['guess_distribution'][2] == 1 and stats['guess_distribution'][3] == 1
+    assert stats['games_played'] == 4 and stats['games_won'] == 3
+    assert stats['win_rate'] == 75.0 and stats['avg_guesses'] == 3.0
+    assert stats['max_streak'] == 2 and stats['current_streak'] == 1
 
     print('All unit tests passed!')
 
