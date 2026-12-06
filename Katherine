@@ -1,123 +1,124 @@
-import random
 import datetime
+import os
+
 import pandas as pd
 
-word_length = 5
-max_guess = 6
+WORD_LENGTH = 5
+MAX_GUESS = 6
 THEMES = ['Cell Biology', 'Genetics and DNA', 'Anatomy', 'Ecology', 'Botany']
-score_file = 'scores.csv'
+SCORE_FILE = 'scores.csv'
 
 
 def get_todays_theme():
+    '''Pick the theme of the day.
 
-    '''Picks the theme of the day. Monday = 0 ... Sunday = 6, and the
-    5 themes loop around so every day of the week has one'''
-
+    Monday = 0 ... Sunday = 6, and the 5 themes loop around so every
+    day of the week has one.
+    '''
     day = datetime.date.today().weekday()
-    theme = THEMES[day % len(THEMES)]
-    return theme
+    return THEMES[day % len(THEMES)]
 
 
 def pick_secret_word(word_data, theme):
-
-    '''Filters the DataFrame to today's theme and returns a random word and its definition'''
-
+    '''Return a random word and its definition for the given theme.'''
     theme_words = word_data[word_data['theme'] == theme]
     chosen = theme_words.sample(1)
     secret = str(chosen['word'].values[0])
     definition = str(chosen['definition'].values[0])
-    
+
     return secret, definition
 
 
 def score_guess(guess, secret):
+    '''Compare each letter of the guess with the secret word.
 
-    '''Checks each letter of the guess compared to the secret word and returns a list of
-    'green' (right letter, right spot), 'yellow' (right letter, wrong spot),
-    or 'gray' (letter not in the word). Repeated letters are handled correctly.'''
+    Returns a list of 'green' (right letter, right spot), 'yellow'
+    (right letter, wrong spot) or 'gray' (letter not in the word).
+    Repeated letters are handled correctly.
+    '''
+    feedback = ['gray'] * WORD_LENGTH
+    leftover = []  # secret letters that were NOT matched exactly
 
-    feedback = ['gray'] * word_length
-    leftover = []   # secret letters that were NOT matched exactly
-
-    # first verdict: exact matches
-
-    for i in range(word_length):
+    # First pass: exact matches
+    for i in range(WORD_LENGTH):
         if guess[i] == secret[i]:
             feedback[i] = 'green'
         else:
             leftover.append(secret[i])
 
-    # second verdict: right letter, wrong spot
-
-    for i in range(word_length):
+    # Second pass: right letter, wrong spot
+    for i in range(WORD_LENGTH):
         if feedback[i] == 'gray' and guess[i] in leftover:
             feedback[i] = 'yellow'
-            leftover.remove(guess[i])   # a letter can only be counted once
+            leftover.remove(guess[i])  # a letter can only be counted once
 
     return feedback
 
+
 def is_win(feedback):
-
-    '''Returns True if every letter is green'''
-
+    '''Return True if every letter is green.'''
     for color in feedback:
         if color != 'green':
             return False
-    
+
     return True
 
+
 def save_result(name, theme, won, guesses_used):
-
-    '''Adds one row for this game to the scores file'''
-
-    row = pd.DataFrame([{'name': name, 'date': str(datetime.date.today()),
-                         'theme': theme, 'won': won, 'guesses': guesses_used}])
-    # only write the column headers if the file doesn't exist yet
-    row.to_csv(score_file, mode='a', header=not os.path.exists(score_file), index=False)
+    '''Add one row for this game to the scores file.'''
+    row = pd.DataFrame([{
+        'name': name,
+        'date': str(datetime.date.today()),
+        'theme': theme,
+        'won': won,
+        'guesses': guesses_used,
+    }])
+    # Only write the column headers if the file doesn't exist yet
+    row.to_csv(SCORE_FILE, mode='a', header=not os.path.exists(SCORE_FILE),
+               index=False)
 
 
 def load_scores():
-
-    '''Reads all saved games (empty table if nobody has played yet)'''
-
-    if not os.path.exists(score_file):
-        return pd.DataFrame(columns=['name', 'date', 'theme', 'won', 'guesses'])
-    return pd.read_csv(score_file)
+    '''Read all saved games (empty table if nobody has played yet).'''
+    if not os.path.exists(SCORE_FILE):
+        return pd.DataFrame(
+            columns=['name', 'date', 'theme', 'won', 'guesses'])
+    return pd.read_csv(SCORE_FILE)
 
 
 def show_leaderboard():
-
-    '''Ranks players by their best win (fewest guesses) and shows name, theme, guesses'''
-
+    '''Rank players by their best win (fewest guesses) and print the top 5.'''
     scores = load_scores()
-    wins = scores[scores['won']]          # only games that were won
+    wins = scores[scores['won']]  # only games that were won
 
     if wins.empty:
         print('\nNo winners yet - be the first!')
         return
 
-    # fewest guesses first; keep only each player's best game
+    # Fewest guesses first; keep only each player's best game
     best = wins.sort_values('guesses', kind='stable').drop_duplicates('name')
-    best = best.head(5)                   # show the top 5
+    best = best.head(5)  # show the top 5
 
     print('\n--- Leaderboard ---')
     print(f'{"Rank":<6}{"Name":<12}{"Theme":<18}{"Guesses":<8}')
     for rank, (_, row) in enumerate(best.iterrows(), start=1):
-        print(f'{rank:<6}{row["name"]:<12}{row["theme"]:<18}{row["guesses"]:<8}')
+        print(f'{rank:<6}{row["name"]:<12}{row["theme"]:<18}'
+              f'{row["guesses"]:<8}')
 
 
 def play_game(word_data):
+    '''Run one round of the game and record the result.'''
     name = input('Enter your name: ').strip().lower()
     theme = get_todays_theme()
     secret_word, definition = pick_secret_word(word_data, theme)
-    print('Today\'s theme:', theme)
+    print("Today's theme:", theme)
 
     won = False
-    guesses_used = max_guess
+    guesses_used = MAX_GUESS
 
-    for tries in range(max_guess):
-        guess = input('Guess ' + str(tries + 1) + ': ').lower()   # makes guess
-        feedback = score_guess(guess, secret_word)                  # makes feedback
+    for tries in range(MAX_GUESS):
+        guess = input('Guess ' + str(tries + 1) + ': ').lower()
+        feedback = score_guess(guess, secret_word)
         print(feedback)
 
         if is_win(feedback):
