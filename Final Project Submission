@@ -1,0 +1,31 @@
+# Final Project
+
+## Project Description
+*Clearly & concisely explain your project and its motivation in 200-400 words.*
+'''
+An interactive Biology themed Wordle game, including 5 subthemes: cell biology, genetics and DNA, anatomy, ecology, and botany. The game lets a player guess a hidden five-letter word related to said topic in six tries and gives color-coded feedback after each guess.
+
+The game sets on a biology theme each day, looping through 7 days. The secret word is drawn from a pre-decided list of 5-letter terms (e.g. GENES, VIRUS, SPORE, ALGAE), so players are both solving a word puzzle and reinforcing biology vocabulary. 
+
+The game picks a random secret word from this list, accepts up to six five-letter guesses, and marks each letter green (right letter, right spot), yellow (right letter, wrong spot), or gray (wrong letter), correctly handling responses. The game ends with a win or loss message, and on a loss, the correct word will be revealed.
+
+Word and definition data will be stored in a DataFrame(panda) for easy filtering and sampling. The actual verdict for each guess, which are colors green, yellow, gray, and the ultimately win or loss, will be determined using loops and conditionals, checking each letter against the secret word and handling repeated letters. 
+'''
+#### References (*if applicable*)
+New York Times Wordle
+
+## Team Contributions
+*In one sentence for each team member, please describe how they contributed to this project..*
+
+* Team Member 1:
+* Brianne Yamsuan: Interfaced scores and keyboard, player input, debugging, organizing functions
+* Team Member 3:
+
+## AI Use Statement
+*Document how you used AI by addressing the following prompts:*
+1. **Which AI tool(s) did you use?** Include the date, model/version used. Example: “Claude Opus 5.5.”
+2. **How did you use AI on this project?** (e.g., to generate ideas, to debug code, to import data, to generate visualizations, to generate code markdown or descriptive text.)
+3. **Describe the prompt(s)/parameter(s)/or preferences(s) you used to get results.**
+4. **How did you verify your code?** In other words, how did you confirm or challenge the results/output?
+
+*This is where you can import modules as needed. You can remove this step if is not required for your project.*
