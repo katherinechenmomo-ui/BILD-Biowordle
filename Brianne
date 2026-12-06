@@ -1,5 +1,6 @@
 import datetime
 import random
+
 import pandas as pd
 
 WORD_LENGTH = 5
@@ -34,6 +35,9 @@ BACKUP_WORDS = [
 
 SCORE_COLUMNS = ['username', 'date', 'theme', 'won', 'guesses', 'points']
 
+# One distinct letter per color so green and gray don't look the same
+KEY_LABELS = {'green': 'G', 'yellow': 'Y', 'gray': 'X'}
+
 
 # DATABASE
 
@@ -66,7 +70,7 @@ def load_word_database():
     return word_data
 
 
-# ---- GAME LOGIC ----
+# GAME LOGIC 
 
 def theme_picker():
     """Return a random theme."""
@@ -74,22 +78,28 @@ def theme_picker():
 
 
 def pick_secret_word(word_data, theme):
-    """Choose a random word from the daily theme."""
+    """Choose a random word from the theme.
+
+    Returns the secret word and the theme it really came from, which is
+    'All words' if the chosen theme had no words.
+    """
     theme_words = word_data[word_data['theme'] == theme]
+    theme_used = theme
 
     if len(theme_words) == 0:
         print('No words found for this theme. Choosing from all words.')
         theme_words = word_data
+        theme_used = 'All words'
 
     chosen_word = theme_words.sample(1)
     secret = chosen_word['word'].values[0]
 
-    return secret
+    return secret, theme_used
 
 
 def score_guess(guess, secret):
     """Check letters and return green, yellow, or gray for each one."""
-    feedback = ['gray', 'gray', 'gray', 'gray', 'gray']
+    feedback = ['gray'] * WORD_LENGTH
     leftover_letters = []
 
     # First, find letters in the correct position.
@@ -118,7 +128,7 @@ def is_win(feedback):
     return True
 
 
-# BOARD AND INPUT
+# BOARD AND INPUT 
 
 def draw_board(guesses, feedbacks):
     """Show all six rows of the board."""
@@ -135,7 +145,7 @@ def draw_board(guesses, feedbacks):
 
             print(line)
         else:
-            print('[ _ ] [ _ ] [ _ ] [ _ ] [ _ ]')
+            print(' '.join(['[ _ ]'] * WORD_LENGTH))
 
     print()
 
@@ -168,7 +178,7 @@ def draw_keyboard(key_status):
 
         for letter in row:
             if letter in key_status:
-                status = key_status[letter][0].upper()
+                status = KEY_LABELS[key_status[letter]]
                 line = line + '[' + letter.upper() + ':' + status + '] '
             else:
                 line = line + '[' + letter.upper() + '] '
@@ -199,12 +209,15 @@ def get_valid_guess(word_data, already_guessed):
 def show_result(won, secret, number_of_guesses):
     """Show the result."""
     if won:
-        print('You got it in', number_of_guesses, 'guesses!')
+        if number_of_guesses == 1:
+            print('You got it in 1 guess!')
+        else:
+            print('You got it in', number_of_guesses, 'guesses!')
     else:
         print('Out of guesses! The word was', secret.upper())
 
 
-# POINTS AND LEADERBOARD
+# POINTS AND LEADERBOARD 
 
 def calculate_points(won, number_of_guesses):
     """Give more points for solving the word in fewer guesses."""
@@ -343,12 +356,12 @@ def show_leaderboard(username):
     print('⊹₊˚‧︵‿₊⊱·✶·⊰₊‿︵‧˚₊⊹')
 
 
-# MAIN GAME
+# MAIN GAME 
 
 def play_game(word_data, username):
     """Play one round of BioWordle."""
     theme = theme_picker()
-    secret = pick_secret_word(word_data, theme)
+    secret, theme = pick_secret_word(word_data, theme)
 
     print("Theme:", theme)
 
