@@ -2,7 +2,7 @@ import datetime
 
 import pandas as pd
 
-from Katherine import get_todays_theme, save_result, show_best_wins
+from Katherine import get_todays_theme, show_best_wins
 
 WORD_LENGTH = 5
 MAX_GUESSES = 6
@@ -386,7 +386,6 @@ def play_game(word_data, username):
     show_result(won, secret, len(guesses))
 
     points = save_score(username, theme, won, len(guesses))
-    save_result(username, theme, won, len(guesses))
     print('Points earned:', points)
 
     show_leaderboard(username)
