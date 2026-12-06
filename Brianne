@@ -1,16 +1,16 @@
-import random
 import datetime
+import random
 import pandas as pd
 
-word_length = 5
-max_guesses = 6
+WORD_LENGTH = 5
+MAX_GUESSES = 6
 
-themes = ['Cell Biology','Genetics and DNA','Anatomy','Ecology','Botany']
+THEMES = ['Cell Biology', 'Genetics and DNA', 'Anatomy', 'Ecology', 'Botany']
 
-words_file = 'biology_wordle_words.csv'
-scores_file = 'wordle_scores.csv'
+WORDS_FILE = 'biology_wordle_words.csv'
+SCORES_FILE = 'wordle_scores.csv'
 
-backup_words = [
+BACKUP_WORDS = [
     # Cell Biology
     ['golgi', 'Cell Biology'],
     ['lysis', 'Cell Biology'],
@@ -29,22 +29,23 @@ backup_words = [
 
     # Botany
     ['roots', 'Botany'],
-    ['stems', 'Botany'],]
+    ['stems', 'Botany'],
+]
 
-score_columns = ['username', 'date', 'theme', 'won', 'guesses', 'points']
+SCORE_COLUMNS = ['username', 'date', 'theme', 'won', 'guesses', 'points']
 
 
-#___DATABASE____
+# DATABASE
 
 def load_word_database():
-    """Load the CSV word list or use the built-in words if the CSV can't be opened"""
-
+    """Load the CSV word list or use the built-in words if it can't be opened.
+    """
     try:
-        word_data = pd.read_csv(words_file)
+        word_data = pd.read_csv(WORDS_FILE)
     except FileNotFoundError:
         print('Word CSV not found. Using the built-in word list.')
         word_data = pd.DataFrame(
-            backup_words,
+            BACKUP_WORDS,
             columns=['word', 'theme']
         )
 
@@ -56,7 +57,7 @@ def load_word_database():
     for i in range(len(word_data)):
         word = word_data['word'][i]
 
-        if len(word) == word_length and word.isalpha():
+        if len(word) == WORD_LENGTH and word.isalpha():
             valid_rows.append(i)
 
     word_data = word_data.loc[valid_rows]
@@ -65,15 +66,15 @@ def load_word_database():
     return word_data
 
 
-#____GAME LOGIC____
+# ---- GAME LOGIC ----
 
 def theme_picker():
-    return random.choice(themes)
+    """Return a random theme."""
+    return random.choice(THEMES)
 
 
 def pick_secret_word(word_data, theme):
-    """Choose a random word and definition from the daily theme"""
-
+    """Choose a random word from the daily theme."""
     theme_words = word_data[word_data['theme'] == theme]
 
     if len(theme_words) == 0:
@@ -87,20 +88,19 @@ def pick_secret_word(word_data, theme):
 
 
 def score_guess(guess, secret):
-    """Check letters and return green, yellow, or gray for each one"""
-
+    """Check letters and return green, yellow, or gray for each one."""
     feedback = ['gray', 'gray', 'gray', 'gray', 'gray']
     leftover_letters = []
 
     # First, find letters in the correct position.
-    for i in range(word_length):
+    for i in range(WORD_LENGTH):
         if guess[i] == secret[i]:
             feedback[i] = 'green'
         else:
             leftover_letters.append(secret[i])
 
     # Next, find correct letters in the wrong position.
-    for i in range(word_length):
+    for i in range(WORD_LENGTH):
         if feedback[i] == 'gray':
             if guess[i] in leftover_letters:
                 feedback[i] = 'yellow'
@@ -111,25 +111,24 @@ def score_guess(guess, secret):
 
 def is_win(feedback):
     """Return True if all five letters are green."""
-
     for color in feedback:
         if color != 'green':
             return False
 
     return True
 
-#____BOARD AND INPUT____
+
+# BOARD AND INPUT
 
 def draw_board(guesses, feedbacks):
     """Show all six rows of the board."""
-
     print()
 
-    for row in range(max_guesses):
+    for row in range(MAX_GUESSES):
         if row < len(guesses):
             line = ''
 
-            for i in range(word_length):
+            for i in range(WORD_LENGTH):
                 letter = guesses[row][i].upper()
                 color = feedbacks[row][i].upper()
                 line = line + '[' + letter + ':' + color + '] '
@@ -142,11 +141,10 @@ def draw_board(guesses, feedbacks):
 
 
 def update_keyboard(key_status, guess, feedback):
-    '''Remember the best color result for each letter'''
-
+    """Remember the best color result for each letter."""
     color_rank = {'gray': 1, 'yellow': 2, 'green': 3}
 
-    for i in range(word_length):
+    for i in range(WORD_LENGTH):
         letter = guess[i]
         color = feedback[i]
 
@@ -161,7 +159,6 @@ def update_keyboard(key_status, guess, feedback):
 
 def draw_keyboard(key_status):
     """Print a simple text keyboard."""
-
     rows = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm']
 
     print('Keyboard:')
@@ -171,7 +168,8 @@ def draw_keyboard(key_status):
 
         for letter in row:
             if letter in key_status:
-                line = line + '[' + letter.upper() + ':' + key_status[letter][0].upper() + '] '
+                status = key_status[letter][0].upper()
+                line = line + '[' + letter.upper() + ':' + status + '] '
             else:
                 line = line + '[' + letter.upper() + '] '
 
@@ -182,12 +180,11 @@ def draw_keyboard(key_status):
 
 def get_valid_guess(word_data, already_guessed):
     """Keep asking until the player enters a valid biology word."""
-
     while True:
         guess = input('Your guess: ')
         guess = guess.strip().lower()
 
-        if len(guess) != word_length:
+        if len(guess) != WORD_LENGTH:
             print('Your guess must be exactly five letters.')
         elif not guess.isalpha():
             print('Please use letters only.')
@@ -200,53 +197,51 @@ def get_valid_guess(word_data, already_guessed):
 
 
 def show_result(won, secret, number_of_guesses):
-    """Show the result"""
-
+    """Show the result."""
     if won:
         print('You got it in', number_of_guesses, 'guesses!')
     else:
         print('Out of guesses! The word was', secret.upper())
 
 
-#___POINTS AND LEADERBOARD___
+# POINTS AND LEADERBOARD
 
 def calculate_points(won, number_of_guesses):
-    """Give more points for solving the word in fewer guesses"""
-
-    if won == False:
+    """Give more points for solving the word in fewer guesses."""
+    if not won:
         return 0
 
-    points = (max_guesses + 1 - number_of_guesses) * 10
+    points = (MAX_GUESSES + 1 - number_of_guesses) * 10
     return points
 
 
 def load_scores():
     """Load saved scores, or create an empty table."""
-
     try:
-        scores = pd.read_csv(scores_file)
+        scores = pd.read_csv(SCORES_FILE)
     except FileNotFoundError:
-        scores = pd.DataFrame(columns=score_columns)
+        scores = pd.DataFrame(columns=SCORE_COLUMNS)
     return scores
 
 
 def save_score(username, theme, won, number_of_guesses):
     """Save one finished game and return the points earned."""
-
     points = calculate_points(won, number_of_guesses)
 
     new_game = pd.DataFrame(
-        [[username, str(datetime.date.today()), theme, won, number_of_guesses, points]], columns=score_columns)
+        [[username, str(datetime.date.today()), theme, won,
+          number_of_guesses, points]],
+        columns=SCORE_COLUMNS
+    )
     old_scores = load_scores()
     all_scores = pd.concat([old_scores, new_game], ignore_index=True)
-    all_scores.to_csv(scores_file, index=False)
+    all_scores.to_csv(SCORES_FILE, index=False)
 
     return points
 
 
 def build_leaderboard(scores):
-    '''Calculate each player's games, wins, win rate, and points.'''
-
+    """Calculate each player's games, wins, win rate, and points."""
     if len(scores) == 0:
         return pd.DataFrame()
 
@@ -300,7 +295,6 @@ def build_leaderboard(scores):
 
 def get_streaks(scores, username):
     """Count the player's current and longest streak of wins."""
-
     player_games = scores[scores['username'] == username]
 
     current_streak = 0
@@ -321,8 +315,7 @@ def get_streaks(scores, username):
 
 
 def show_leaderboard(username):
-    """Print the top players and the current player's stats"""
-
+    """Print the top players and the current player's stats."""
     scores = load_scores()
     board = build_leaderboard(scores)
 
@@ -354,7 +347,6 @@ def show_leaderboard(username):
 
 def play_game(word_data, username):
     """Play one round of BioWordle."""
-
     theme = theme_picker()
     secret = pick_secret_word(word_data, theme)
 
@@ -365,7 +357,7 @@ def play_game(word_data, username):
     key_status = {}
     won = False
 
-    while len(guesses) < max_guesses and won == False:
+    while len(guesses) < MAX_GUESSES and not won:
         draw_board(guesses, feedbacks)
         draw_keyboard(key_status)
 
@@ -388,14 +380,13 @@ def play_game(word_data, username):
 
 
 def main():
-    """Start BioWordle and ask if the player wants another round"""
-
+    """Start BioWordle and ask if the player wants another round."""
     word_data = load_word_database()
 
     if len(word_data) == 0:
         print('There are no valid words in the word list')
         return
-  
+
     username = input('Enter your username: ')
     username = username.strip().lower()
     print(f"•─────⋅☾ Welcome to BioWordle {username}! ☽⋅─────•")
@@ -416,13 +407,3 @@ def main():
 
 if __name__ == '__main__':
     main()
-
-
-
-
-
-
-
-
-
-
