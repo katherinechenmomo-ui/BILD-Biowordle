@@ -1,12 +1,11 @@
 import datetime
-import random
 
 import pandas as pd
 
+from Katherine import get_todays_theme, save_result, show_best_wins
+
 WORD_LENGTH = 5
 MAX_GUESSES = 6
-
-THEMES = ['Cell Biology', 'Genetics and DNA', 'Anatomy', 'Ecology', 'Botany']
 
 WORDS_FILE = 'biology_wordle_words.csv'
 SCORES_FILE = 'wordle_scores.csv'
@@ -73,8 +72,8 @@ def load_word_database():
 # GAME LOGIC 
 
 def theme_picker():
-    """Return a random theme."""
-    return random.choice(THEMES)
+    """Return today's theme (it changes by weekday)."""
+    return get_todays_theme()
 
 
 def pick_secret_word(word_data, theme):
@@ -82,7 +81,7 @@ def pick_secret_word(word_data, theme):
 
     Returns the secret word and the theme it really came from, which is
     'All words' if the chosen theme had no words.
-    """
+"""
     theme_words = word_data[word_data['theme'] == theme]
     theme_used = theme
 
@@ -387,9 +386,11 @@ def play_game(word_data, username):
     show_result(won, secret, len(guesses))
 
     points = save_score(username, theme, won, len(guesses))
+    save_result(username, theme, won, len(guesses))
     print('Points earned:', points)
 
     show_leaderboard(username)
+    show_best_wins()
 
 
 def main():
