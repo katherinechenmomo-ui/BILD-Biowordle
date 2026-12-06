@@ -4,7 +4,7 @@ import os
 import pandas as pd
 
 THEMES = ['Cell Biology', 'Genetics and DNA', 'Anatomy', 'Ecology', 'Botany']
-SCORE_FILE = 'scores.csv'
+SCORE_FILE = 'wordle_scores.csv'
 
 
 def get_todays_theme():
@@ -34,8 +34,8 @@ def save_result(name, theme, won, guesses_used):
 def load_results():
     """Read all saved games (empty table if nobody has played yet)."""
     if not os.path.exists(SCORE_FILE):
-        return pd.DataFrame(
-            columns=['name', 'date', 'theme', 'won', 'guesses'])
+         return pd.DataFrame(
+            columns=['username', 'date', 'theme', 'won', 'guesses', 'points'])
     return pd.read_csv(SCORE_FILE)
 
 
@@ -49,11 +49,11 @@ def show_best_wins():
         return
 
     # Fewest guesses first; keep only each player's best game
-    best = wins.sort_values('guesses', kind='stable').drop_duplicates('name')
+    best = wins.sort_values('guesses', kind='stable').drop_duplicates('username')
     best = best.head(5)  # show the top 5
 
     print('\n--- Best Wins ---')
     print(f'{"Rank":<6}{"Name":<12}{"Theme":<18}{"Guesses":<8}')
     for rank, (_, row) in enumerate(best.iterrows(), start=1):
-        print(f'{rank:<6}{row["name"]:<12}{row["theme"]:<18}'
+        print(f'{rank:<6}{row["username"]:<12}{row["theme"]:<18}'
               f'{row["guesses"]:<8}')
