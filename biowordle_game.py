@@ -34,8 +34,8 @@ BACKUP_WORDS = [
 
 SCORE_COLUMNS = ['username', 'date', 'theme', 'won', 'guesses', 'points']
 
-# One distinct letter per color so green and gray don't look the same
-KEY_LABELS = {'green': 'G', 'yellow': 'Y', 'gray': 'X'}
+# Colored squares used on the board and the keyboard
+COLOR_BLOCKS = {'green': '🟩', 'yellow': '🟨', 'gray': '⬜'}
 
 
 # DATABASE
@@ -69,7 +69,7 @@ def load_word_database():
     return word_data
 
 
-# GAME LOGIC 
+# GAME LOGIC
 
 def theme_picker():
     """Return today's theme (it changes by weekday)."""
@@ -81,7 +81,7 @@ def pick_secret_word(word_data, theme):
 
     Returns the secret word and the theme it really came from, which is
     'All words' if the chosen theme had no words.
-"""
+    """
     theme_words = word_data[word_data['theme'] == theme]
     theme_used = theme
 
@@ -127,7 +127,7 @@ def is_win(feedback):
     return True
 
 
-# BOARD AND INPUT 
+# BOARD AND INPUT
 
 def draw_board(guesses, feedbacks):
     """Show all six rows of the board."""
@@ -135,14 +135,14 @@ def draw_board(guesses, feedbacks):
 
     for row in range(MAX_GUESSES):
         if row < len(guesses):
-            line = ''
+            letters = ''
+            blocks = ''
 
             for i in range(WORD_LENGTH):
-                letter = guesses[row][i].upper()
-                color = feedbacks[row][i].upper()
-                line = line + '[' + letter + ':' + color + '] '
+                letters = letters + '[' + guesses[row][i].upper() + '] '
+                blocks = blocks + COLOR_BLOCKS[feedbacks[row][i]]
 
-            print(line)
+            print(letters + ' ' + blocks)
         else:
             print(' '.join(['[ _ ]'] * WORD_LENGTH))
 
@@ -177,8 +177,8 @@ def draw_keyboard(key_status):
 
         for letter in row:
             if letter in key_status:
-                status = KEY_LABELS[key_status[letter]]
-                line = line + '[' + letter.upper() + ':' + status + '] '
+                block = COLOR_BLOCKS[key_status[letter]]
+                line = line + block + letter.upper() + ' '
             else:
                 line = line + '[' + letter.upper() + '] '
 
@@ -187,8 +187,8 @@ def draw_keyboard(key_status):
     print()
 
 
-def get_valid_guess(word_data, already_guessed):
-    """Keep asking until the player enters a valid biology word."""
+def get_valid_guess(already_guessed):
+    """Keep asking until the player enters a valid five-letter word."""
     while True:
         guess = input('Your guess: ')
         guess = guess.strip().lower()
@@ -199,8 +199,6 @@ def get_valid_guess(word_data, already_guessed):
             print('Please use letters only.')
         elif guess in already_guessed:
             print('You already guessed that word.')
-        elif guess not in list(word_data['word']):
-            print('That word is not in the word list.')
         else:
             return guess
 
@@ -216,7 +214,7 @@ def show_result(won, secret, number_of_guesses):
         print('Out of guesses! The word was', secret.upper())
 
 
-# POINTS AND LEADERBOARD 
+# POINTS AND LEADERBOARD
 
 def calculate_points(won, number_of_guesses):
     """Give more points for solving the word in fewer guesses."""
@@ -355,7 +353,7 @@ def show_leaderboard(username):
     print('⊹₊˚‧︵‿₊⊱·✶·⊰₊‿︵‧˚₊⊹')
 
 
-# MAIN GAME 
+# MAIN GAME
 
 def play_game(word_data, username):
     """Play one round of BioWordle."""
@@ -373,7 +371,7 @@ def play_game(word_data, username):
         draw_board(guesses, feedbacks)
         draw_keyboard(key_status)
 
-        guess = get_valid_guess(word_data, guesses)
+        guess = get_valid_guess(guesses)
         feedback = score_guess(guess, secret)
 
         guesses.append(guess)
