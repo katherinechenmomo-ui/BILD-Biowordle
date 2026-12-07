@@ -34,8 +34,9 @@ def save_result(name, theme, won, guesses_used):
 def load_results():
     """Read all saved games (empty table if nobody has played yet)."""
     if not os.path.exists(SCORE_FILE):
-         return pd.DataFrame(
-            columns=['username', 'date', 'theme', 'won', 'guesses', 'points'])
+        return pd.DataFrame(
+            columns=['username', 'date', 'theme', 'won', 'guesses',
+                     'points'])
     return pd.read_csv(SCORE_FILE)
 
 
@@ -49,8 +50,8 @@ def show_best_wins():
         return
 
     # Fewest guesses first; keep only each player's best game
-    best = wins.sort_values('guesses', kind='stable').drop_duplicates('username')
-    best = best.head(5)  # show the top 5
+    best = wins.sort_values('guesses', kind='stable')
+    best = best.drop_duplicates('username')
 
     print('\n--- Best Wins ---')
     print(f'{"Rank":<6}{"Name":<12}{"Theme":<18}{"Guesses":<8}')
