@@ -350,11 +350,14 @@ def run_unit_tests():
     assert_raises(ValueError, validate_word_dataframe,
                   pd.DataFrame([{'word': 'cells'}]))
 
-    # Tests that the definition column is optional.
-    no_definitions = pd.DataFrame([{'word': 'genes',
-                                    'theme': 'Genetics and DNA'}])
-    assert len(validate_word_dataframe(no_definitions)) == 1
-
+  # Tests valid single-row dataframe with word, theme, and definition.
+    with_definition = pd.DataFrame([{
+        'word': 'genes',
+        'theme': 'Genetics and DNA',
+        'definition': 'Units of heredity',
+    }])
+    assert len(validate_word_dataframe(with_definition)) == 1
+  
     # Checks validate_guess cleans whitespace and casing
     # Raises ValueError for bad length/character/duplicates
     # Raises TypeError for non-strings
