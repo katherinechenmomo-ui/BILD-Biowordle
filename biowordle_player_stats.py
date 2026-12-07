@@ -171,12 +171,13 @@ def format_feedback(guess, feedback):
     return ' '.join(tiles)
 
 
-# ----------------------
-# Block 3- 
-# ----------------------
+# ---------------------------
+# Block 3- Player Statistics
+# ---------------------------
+
 
 def read_scores_safely(filepath=SCORES_FILE):
-    """annotate this yourself"""
+    """Returns score dataframe. If file error: returns empty one."""
     try:
         return pd.read_csv(filepath)
     except (FileNotFoundError, pd.errors.EmptyDataError):
@@ -184,7 +185,7 @@ def read_scores_safely(filepath=SCORES_FILE):
 
 
 def safe_mean(values):
-    """annotate this yourself"""
+    """Calculates mean based on values. Returns np.nan if invalid."""
     try:
         series = pd.Series(values)
         return np.nan if series.empty else float(series.mean())
@@ -193,7 +194,7 @@ def safe_mean(values):
 
 
 def calculate_streaks(won_flags):
-    """annotate this yourself"""
+    """Calculates current and maximum consecutive wins."""
     current_streak = 0
     max_streak = 0
     for did_win in won_flags:
@@ -203,11 +204,13 @@ def calculate_streaks(won_flags):
 
 
 def calculate_player_stats(scores_df, username, max_guesses=MAX_GUESSES):
-    """annotate this yourself"""
+    """Computes and provides player statistics."""
     cleaned_name = validate_username(username)
     distribution = {guess_num: 0 for guess_num in range(1, max_guesses + 1)}
 
-    # annotate this yourself
+    # Filters scores table to relevant player's stats.
+    # If dataframe of player scores empty: dataframe remains empty.
+    # Otherwise: Cleans username column and keeps matching rows.
     if scores_df.empty:
         player_rows = scores_df
     else:
@@ -223,20 +226,28 @@ def calculate_player_stats(scores_df, username, max_guesses=MAX_GUESSES):
             'guess_distribution': distribution,
         }
 
-    # annotate this yourself
+    # won_text changes won column to lowercase
+    # Universalizes True so there is consistency in code
+    # winning_guesses grabs the guess counts from winning rounds
+    # games_won sums all true values
+    # False values equal zero
+    # calculate_streaks compares current and highest win streaks
     won_text = player_rows['won'].astype(str).str.strip().str.lower()
     won_flags = won_text == 'true'
     winning_guesses = player_rows.loc[won_flags, 'guesses']
     games_won = int(won_flags.sum())
     current_streak, max_streak = calculate_streaks(won_flags)
 
-    # annotate this yourself
+    # win_counts converts winning guesses into a numerical value
+    # Non-numerical values converted to NaN, dropped
     win_counts = pd.to_numeric(winning_guesses, errors='coerce').dropna()
     for guess_count in win_counts.astype(int):
         if guess_count in distribution:
             distribution[guess_count] += 1
 
-    # annotate this yourself
+    # total_points starts at zero in case old score has zero points
+    # If points are present: entries converted to numbers
+    # Missing/invalid values replaced with 0
     total_points = 0
     if 'points' in player_rows.columns:
         points = pd.to_numeric(player_rows['points'], errors='coerce')
@@ -255,7 +266,7 @@ def calculate_player_stats(scores_df, username, max_guesses=MAX_GUESSES):
 
 
 def display_player_stats(username, score_file=SCORES_FILE):
-    """annotate this yourself"""
+    """Loads, prints, and returns a user's saved scores."""
     stats = calculate_player_stats(read_scores_safely(score_file), username)
     if np.isnan(stats['avg_guesses']):
         avg_text = 'N/A'
@@ -273,7 +284,7 @@ def display_player_stats(username, score_file=SCORES_FILE):
 
 
 def plot_guess_distribution(stats, username):
-    """annotate this yourself"""
+    """Plots player guesses per win."""
     if stats['games_won'] == 0:
         print('No wins yet to plot guess distribution.')
         return
@@ -281,7 +292,9 @@ def plot_guess_distribution(stats, username):
     guess_numbers = list(stats['guess_distribution'].keys())
     win_counts = list(stats['guess_distribution'].values())
 
-    # annotate this yourself
+    # 6" wide by 4" tall plot
+    # X axis- number of guesses; Y axis- number of wins
+    # Graph ticks separated accordingly to axis
     plt.figure(figsize=(6, 4))
     plt.bar(guess_numbers, win_counts, color='#6DA34D', edgecolor='black')
     plt.xticks(guess_numbers)
@@ -294,7 +307,7 @@ def plot_guess_distribution(stats, username):
 
 
 # --------------------
-# Block 3- Statistics 
+# Block 4-  
 # --------------------
 
 
