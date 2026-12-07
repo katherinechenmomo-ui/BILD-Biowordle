@@ -10,8 +10,8 @@ WORD_LENGTH = 5
 MAX_GUESSES = 6
 THEMES = ['Cell Biology', 'Genetics and DNA', 'Anatomy', 'Ecology', 'Botany']
 WORDS_FILE = 'biology_wordle_words.csv'
-SCORES_FILE = 'scores.csv'
-SCORE_COLUMNS = ['name', 'date', 'theme', 'won', 'guesses']
+SCORES_FILE = 'wordle_scores.csv'
+SCORE_COLUMNS = ['username', 'date', 'theme', 'won', 'guesses', 'points']
 FEEDBACK_COLORS = {'green', 'yellow', 'gray'}
 
 
@@ -92,6 +92,7 @@ def load_validated_words(filepath=WORDS_FILE, expected_length=WORD_LENGTH,
 def summarize_database(word_df):
     """Returns dictionary counting words in each theme."""
     return word_df['theme'].value_counts().to_dict()
+
 
 # -----------------------------
 # Block 2- User validation
@@ -367,7 +368,7 @@ def run_unit_tests():
     assert validate_username('   ') == 'guest'
     assert validate_username('  Alex ') == 'alex'
 
-    # Checks format_feedback produces right display string 
+    # Checks format_feedback produces right display string
     # Checks safe_mean returns np.nan for invalid values
     expected_row = '[C:GREEN] [E:YELLOW] [L:GRAY] [L:GREEN] [S:GRAY]'
     shown = format_feedback('cells',
