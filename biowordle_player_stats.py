@@ -1,4 +1,4 @@
-"""annotate this yourself"""
+"""Game validation, stats, tests"""
 
 import matplotlib.pyplot as plt
 import numpy as np
