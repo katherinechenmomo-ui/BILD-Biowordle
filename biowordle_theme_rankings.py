@@ -1,3 +1,5 @@
+"""Daily theme selection and best-win rankings."""
+
 import datetime
 import os
 
