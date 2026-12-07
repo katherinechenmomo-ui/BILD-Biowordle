@@ -5,57 +5,70 @@ import numpy as np
 import pandas as pd
 
 
-# annotate this yourself
+# Establishes the parameters expected of the game
 WORD_LENGTH = 5
 MAX_GUESSES = 6
 THEMES = ['Cell Biology', 'Genetics and DNA', 'Anatomy', 'Ecology', 'Botany']
 WORDS_FILE = 'biology_wordle_words.csv'
-SCORES_FILE = 'wordle_scores.csv'
-SCORE_COLUMNS = ['username', 'date', 'theme', 'won', 'guesses', 'points']
+SCORES_FILE = 'scores.csv'
+SCORE_COLUMNS = ['name', 'date', 'theme', 'won', 'guesses']
 FEEDBACK_COLORS = {'green', 'yellow', 'gray'}
 
 
-# ============================================================
-# annotate this yourself
-# ============================================================
+# ---------------------
+# Block 1- validation
+# ---------------------
+
 
 def validate_word_dataframe(word_df, expected_length=WORD_LENGTH,
                             valid_themes=THEMES):
-    """annotate this yourself"""
+    """Clean and validate dataframe."""
     if not isinstance(word_df, pd.DataFrame):
         raise TypeError('word_df must be a pandas DataFrame.')
 
-    # annotate this yourself
-    required_columns = {'word', 'theme'}
+    # Establishes the required_columns variable
+    # Dataset needs word, theme, definition to function
+    # If dataset lacks any of these- ValueError with message
+    # message- Missing required columns and what column is missing
+    required_columns = {'word', 'theme', 'definition'}
     if not required_columns.issubset(set(word_df.columns)):
         missing = sorted(required_columns - set(word_df.columns))
         raise ValueError(f'Missing required column(s): {missing}')
 
-    # annotate this yourself
-    clean_df = word_df.dropna(subset=['word', 'theme']).copy()
+    # Establishes clean_df as a new clean copy of dataset
+    # If row missing any three columns- removed
+    # Words that pass previous test- implemented in new copy of dataset
+    # Converts text to string, removes spaces, lowercases words
+    clean_df = word_df.dropna(subset=['word', 'theme', 'definition']).copy()
     clean_df['word'] = clean_df['word'].astype(str).str.strip().str.lower()
     clean_df['theme'] = clean_df['theme'].astype(str).str.strip()
+    clean_df['definition'] = clean_df['definition'].astype(str).str.strip()
 
-    # The definition column is optional, since BioWordle doesn't use it
-    if 'definition' in clean_df.columns:
-        definitions = clean_df['definition'].fillna('')
-        clean_df['definition'] = definitions.astype(str).str.strip()
-
-    # annotate this yourself
+    # valid_rows verifies following parameters:
+    # Checks that words match length
+    # Words have a definition, fall under a theme
+    # Words are alphabetical only
+    # Removes duplicate words from the dataframe
+    # Renumbers dataframe based on remaining words
     valid_rows = (
         (clean_df['word'].str.len() == expected_length)
         & clean_df['word'].str.isalpha()
         & clean_df['theme'].isin(valid_themes)
+        & (clean_df['definition'].str.len() > 0)
     )
     clean_df = clean_df[valid_rows].drop_duplicates(subset='word')
     clean_df = clean_df.reset_index(drop=True)
 
-    # annotate this yourself
+    # missing_themes checks if any column (theme) has zero words
+    # If column contains zero words: ValueError with message
     missing_themes = set(valid_themes) - set(clean_df['theme'].unique())
     if missing_themes:
-        print(f'Notice: No valid words found for theme(s): '
-              f'{sorted(missing_themes)}')
+        raise ValueError(
+            f'No valid words found for theme(s): {sorted(missing_themes)}'
+        )
 
+    # dropped_rows informs user how many words were removed
+    # if rows were dropped: informs user
     dropped_rows = len(word_df) - len(clean_df)
     if dropped_rows > 0:
         print(f'Notice: Removed {dropped_rows} invalid or duplicate row(s).')
@@ -65,25 +78,24 @@ def validate_word_dataframe(word_df, expected_length=WORD_LENGTH,
 
 def load_validated_words(filepath=WORDS_FILE, expected_length=WORD_LENGTH,
                          valid_themes=THEMES):
-    """annotate this yourself"""
+    """Loads CSV, returns validated word dataframe."""
     try:
         raw_df = pd.read_csv(filepath)
     except (FileNotFoundError, pd.errors.EmptyDataError):
         print(f"Error: Could not load '{filepath}'. "
-              f"Check that the file exists and is not empty.")
+              "Check that the file exists and is not empty.")
         return None
     else:
         return validate_word_dataframe(raw_df, expected_length, valid_themes)
 
 
 def summarize_database(word_df):
-    """annotate this yourself"""
+    """Returns dictionary counting words in each theme."""
     return word_df['theme'].value_counts().to_dict()
 
-
-# ============================================================
-# annotate this yourself
-# ============================================================
+# -------------------
+# Block 2- 
+# -------------------
 
 def prompt_until_valid(prompt_text, validator):
     """annotate this yourself"""
@@ -158,7 +170,7 @@ def format_feedback(guess, feedback):
 
 
 # ============================================================
-# annotate this yourself
+# Block 2- 
 # ============================================================
 
 def read_scores_safely(filepath=SCORES_FILE):
