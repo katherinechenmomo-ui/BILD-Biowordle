@@ -19,13 +19,13 @@ New York Times Wordle
 
 * Katherine Chen: Game logic and user statistics, scoreboard display
 * Brianne Yamsuan: Interfaced scores and keyboard, player input, debugging, organizing functions
-* Team Member 3:
+* Shahin Rajaofetra: Validation/verification, input checks.
 
 ## AI Use Statement
 *Document how you used AI by addressing the following prompts:*
 1. **Which AI tool(s) did you use?** Include the date and model/version used. "Claude Opus 5.5", "Google Gemini 4 Hydrogen"
 2. **How did you use AI on this project?** To generate code snippets where the code used is beyond class coverage (ex: import os), debug, and check if all of the code/annotations obeys PEP-8 completely.
-3. **Describe the prompt(s)/parameter(s)/or preferences(s) you used to get results.** "for example, I typed "Is there a way in Python to check if my user data file is available, and how do I incorporate it to deciding whether to display the scoreboard or not?", "Can you check if this segment of code fits PEP-8 guide?", "It keeps giving me a TypeError when running this part of the code; can you tell me what's wrong?"
+3. **Describe the prompt(s)/parameter(s)/or preference (s) you used to get results.** "for example, I typed "Is there a way in Python to check if my user data file is available, and how do I incorporate it to deciding whether to display the scoreboard or not?", "Can you check if this segment of code fits PEP-8 guide?", "It keeps giving me a TypeError when running this part of the code; can you tell me what's wrong?"
 4. **How did you verify your code?** In other words, how did you confirm or challenge the results/output? There were inconsistencies in building constants and defining functions, we decided to import one file into another for clarity and better organization of the portion of codes.
 
 *This is where you can import modules as needed. You can remove this step if is not required for your project.*
