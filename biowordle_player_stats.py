@@ -93,12 +93,14 @@ def summarize_database(word_df):
     """Returns dictionary counting words in each theme."""
     return word_df['theme'].value_counts().to_dict()
 
-# -------------------
-# Block 2- 
-# -------------------
+# -----------------------------
+# Block 2- User validation
+# -----------------------------
+
 
 def prompt_until_valid(prompt_text, validator):
-    """annotate this yourself"""
+    """Prompts user to write something valid until they do."""
+    # If the player deviates: 'Invalid input' message
     while True:
         try:
             return validator(input(prompt_text))
@@ -107,7 +109,7 @@ def prompt_until_valid(prompt_text, validator):
 
 
 def validate_username(name):
-    """annotate this yourself"""
+    """Confirms username is a string; if blank- username is guest."""
     if not isinstance(name, str):
         raise TypeError('Username must be a string.')
 
@@ -120,13 +122,13 @@ def validate_username(name):
 
 
 def get_valid_username():
-    """annotate this yourself"""
+    """Asks player to type username."""
     return prompt_until_valid('Enter your username: ', validate_username)
 
 
 def validate_guess(guess, expected_length=WORD_LENGTH, previous_guesses=None,
                    valid_words=None):
-    """annotate this yourself"""
+    """Checks that input parameters constitute a guess."""
     if not isinstance(guess, str):
         raise TypeError('Guess must be a string.')
 
@@ -146,7 +148,7 @@ def validate_guess(guess, expected_length=WORD_LENGTH, previous_guesses=None,
 def prompt_for_guess(attempt_number, previous_guesses,
                      max_guesses=MAX_GUESSES, expected_length=WORD_LENGTH,
                      valid_words=None):
-    """annotate this yourself"""
+    """Prompts a user to guess and returns a valid guess to Python."""
     def validator(raw_guess):
         return validate_guess(raw_guess, expected_length, previous_guesses,
                               valid_words)
@@ -156,7 +158,7 @@ def prompt_for_guess(attempt_number, previous_guesses,
 
 
 def format_feedback(guess, feedback):
-    """annotate this yourself"""
+    """Formats each letter in a guess to one of the three colors."""
     if len(guess) != len(feedback):
         raise ValueError('Guess and feedback must have the same length.')
     if not set(feedback).issubset(FEEDBACK_COLORS):
@@ -169,9 +171,9 @@ def format_feedback(guess, feedback):
     return ' '.join(tiles)
 
 
-# ============================================================
-# Block 2- 
-# ============================================================
+# ----------------------
+# Block 3- 
+# ----------------------
 
 def read_scores_safely(filepath=SCORES_FILE):
     """annotate this yourself"""
@@ -291,9 +293,10 @@ def plot_guess_distribution(stats, username):
     plt.show()
 
 
-# ============================================================
-# annotate this yourself
-# ============================================================
+# --------------------
+# Block 3- Statistics 
+# --------------------
+
 
 def assert_raises(error_type, func, *args, **kwargs):
     """annotate this yourself"""
