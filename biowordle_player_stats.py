@@ -350,13 +350,14 @@ def run_unit_tests():
     assert_raises(ValueError, validate_word_dataframe,
                   pd.DataFrame([{'word': 'cells'}]))
 
-  # Tests valid single-row dataframe with word, theme, and definition.
+# Tests valid single-row dataframe with word, theme, and definition.
     with_definition = pd.DataFrame([{
         'word': 'genes',
         'theme': 'Genetics and DNA',
         'definition': 'Units of heredity',
     }])
-    assert len(validate_word_dataframe(with_definition)) == 1
+    assert len(validate_word_dataframe(
+        with_definition, valid_themes=['Genetics and DNA'])) == 1
   
     # Checks validate_guess cleans whitespace and casing
     # Raises ValueError for bad length/character/duplicates
