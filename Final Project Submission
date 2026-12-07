@@ -2,7 +2,7 @@
 
 ## Project Description
 *Clearly & concisely explain your project and its motivation in 200-400 words.*
-'''
+
 Our idea for a project is an interactive biology-themed Wordle game, including 5 subthemes: cell biology, genetics and DNA, anatomy, ecology, and botany. The game lets a player guess a hidden five-letter word related to said topic in six tries and gives color-coded feedback after each guess.
 
 The game sets a biology theme each day, looping through 7 days. The secret word is drawn from a pre-decided list of 5-letter terms (e.g., GENES, VIRUS, SPORE, ALGAE), so players are both solving a word puzzle and reinforcing biology vocabulary. 
@@ -11,8 +11,8 @@ The game picks a random secret word from this list, accepts up to six five-lette
 
 Word and definition data will be stored in a DataFrame(pandas) for easy filtering and sampling. The actual verdict for each guess, which are colors green, yellow, gray, and the ultimately win or loss, will be determined using loops and conditionals, checking each letter against the secret word and handling repeated letters. 
 
-When playing, a downloadable CSV will pop up, keeping track of scores. 
-'''
+When playing, a downloadable CSV will pop up, keeping track of scores. The title of the file is- wordle_scores.csv. 
+
 #### References (*if applicable*)
 New York Times Wordle
 
