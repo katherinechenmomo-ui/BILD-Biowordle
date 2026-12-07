@@ -5,6 +5,7 @@ import pandas as pd
 
 THEMES = ['Cell Biology', 'Genetics and DNA', 'Anatomy', 'Ecology', 'Botany']
 SCORE_FILE = 'wordle_scores.csv'
+SCORE_COLUMNS = ['username', 'date', 'theme', 'won', 'guesses', 'points']
 
 
 def get_todays_theme():
@@ -17,14 +18,15 @@ def get_todays_theme():
     return THEMES[day % len(THEMES)]
 
 
-def save_result(name, theme, won, guesses_used):
+def save_result(username, theme, won, guesses_used, points=0):
     """Add one row for this game to the scores file."""
     row = pd.DataFrame([{
-        'name': name,
+        'username': username,
         'date': str(datetime.date.today()),
         'theme': theme,
         'won': won,
         'guesses': guesses_used,
+        'points': points,
     }])
     # Only write the column headers if the file doesn't exist yet
     row.to_csv(SCORE_FILE, mode='a', header=not os.path.exists(SCORE_FILE),
@@ -34,16 +36,15 @@ def save_result(name, theme, won, guesses_used):
 def load_results():
     """Read all saved games (empty table if nobody has played yet)."""
     if not os.path.exists(SCORE_FILE):
-        return pd.DataFrame(
-            columns=['username', 'date', 'theme', 'won', 'guesses',
-                     'points'])
+        return pd.DataFrame(columns=SCORE_COLUMNS)
     return pd.read_csv(SCORE_FILE)
 
 
 def show_best_wins():
     """Rank players by their best win (fewest guesses) and print the top 5."""
     scores = load_results()
-    wins = scores[scores['won']]  # only games that were won
+    won_mask = scores['won'].astype(str).str.strip().str.lower() == 'true'
+    wins = scores[won_mask]
 
     if wins.empty:
         print('\nNo winners yet - be the first!')
@@ -51,7 +52,7 @@ def show_best_wins():
 
     # Fewest guesses first; keep only each player's best game
     best = wins.sort_values('guesses', kind='stable')
-    best = best.drop_duplicates('username')
+    best = best.drop_duplicates('username').head(5)
 
     print('\n--- Best Wins ---')
     print(f'{"Rank":<6}{"Name":<12}{"Theme":<18}{"Guesses":<8}')
