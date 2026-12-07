@@ -306,13 +306,13 @@ def plot_guess_distribution(stats, username):
     plt.show()
 
 
-# --------------------
-# Block 4-  
-# --------------------
+# ----------------------------------
+# Block 4- Testing and Verification
+# ----------------------------------
 
 
 def assert_raises(error_type, func, *args, **kwargs):
-    """annotate this yourself"""
+    """Asserts if func raises error_type; fails if no error."""
     try:
         func(*args, **kwargs)
     except error_type:
@@ -322,8 +322,10 @@ def assert_raises(error_type, func, *args, **kwargs):
 
 
 def run_unit_tests():
-    """annotate this yourself"""
-    # annotate this yourself
+    """Tests word validation, inputs, formatting, safe_mean, stats."""
+    # Tests the functions validate_word_dataframe, summarize_database
+    # Cleans spaces, drops duplicates, short words, digits
+    # Handles missing files, missing required columns
     mock_words = pd.DataFrame([
         {'word': ' Cells ', 'theme': 'Cell Biology',
          'definition': 'Basic unit of life'},
@@ -347,12 +349,14 @@ def run_unit_tests():
     assert_raises(ValueError, validate_word_dataframe,
                   pd.DataFrame([{'word': 'cells'}]))
 
-    # The definition column is optional (BioWordle's word list has none)
+    # Tests that the definition column is optional.
     no_definitions = pd.DataFrame([{'word': 'genes',
                                     'theme': 'Genetics and DNA'}])
     assert len(validate_word_dataframe(no_definitions)) == 1
 
-    # annotate this yourself
+    # Checks validate_guess cleans whitespace and casing
+    # Raises ValueError for bad length/character/duplicates
+    # Raises TypeError for non-strings
     assert validate_guess('  BiOmE ') == 'biome'
     for bad_guess in ['', 'rna', 'mitosis', 'gen3s', 'ge!ne']:
         assert_raises(ValueError, validate_guess, bad_guess)
@@ -363,14 +367,15 @@ def run_unit_tests():
     assert validate_username('   ') == 'guest'
     assert validate_username('  Alex ') == 'alex'
 
-    # annotate this yourself
+    # Checks format_feedback produces right display string 
+    # Checks safe_mean returns np.nan for invalid values
     expected_row = '[C:GREEN] [E:YELLOW] [L:GRAY] [L:GREEN] [S:GRAY]'
     shown = format_feedback('cells',
                             ['green', 'yellow', 'gray', 'green', 'gray'])
     assert shown == expected_row
     assert np.isnan(safe_mean([1, 2, 'bad', 4]))
 
-    # annotate this yourself
+    # Builds a mock dataframe for a user (me :3)
     mock_scores = pd.DataFrame([
         {'username': 'shahin', 'date': '2026-12-01', 'theme': 'Anatomy',
          'won': True, 'guesses': 2, 'points': 50},
@@ -391,7 +396,7 @@ def run_unit_tests():
 
 
 def verify_wordbank_csv(filepath=WORDS_FILE, expected_count=500):
-    """annotate this yourself"""
+    """Loads and validates wordbank CSV."""
     word_df = load_validated_words(filepath)
 
     assert word_df is not None, 'CSV failed to load.'
